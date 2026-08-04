@@ -1,0 +1,48 @@
+/**
+ * Micro-display — fit mini UI into GPS-visible band (refer/micro2.png).
+ *
+ * Window may be free-resized (micro only). Design canvas stays 960×540 mini
+ * layout; JS sets scale/position so it fills the red-marked safe rect.
+ *
+ * Idle/OFF live outside #app as .overlay-screen — they MUST use the same
+ * transform as #app, or the clock scales to the full window (bug).
+ */
+
+html[data-display-mode="micro"],
+html[data-display-mode="micro"] body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050810;
+}
+
+/*
+ * Shared micro viewport: #app + Idle/OFF overlays.
+ * Position: top-left of safe rect (--micro-safe-left/top).
+ * Scale: anisotropic X/Y to fill safe width×height.
+ */
+#app[data-display-mode="micro"],
+html[data-display-mode="micro"] .overlay-screen {
+  width: 960px !important;
+  height: 540px !important;
+  min-height: 540px !important;
+  max-height: 540px !important;
+  position: fixed !important;
+  left: var(--micro-safe-left, 0px) !important;
+  top: var(--micro-safe-top, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  inset: auto !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  transform: scale(var(--micro-fit-scale-x, 1), var(--micro-fit-scale-y, 1));
+  transform-origin: top left;
+}
+
+/* Idle/OFF fill their 960×540 micro canvas (not the raw window) */
+html[data-display-mode="micro"] .overlay-screen.screen--idle,
+html[data-display-mode="micro"] .overlay-screen.screen--off {
+  width: 960px !important;
+  height: 540px !important;
+}

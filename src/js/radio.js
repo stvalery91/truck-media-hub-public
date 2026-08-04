@@ -134,15 +134,33 @@ export function initRadio(deps) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "mm__track" + (i === stationIndex ? " is-active" : "");
+      const active = i === stationIndex;
+      const name = st.name || "—";
       btn.innerHTML = `
         <span class="mm__track-idx">${i + 1}</span>
-        <span>
-          <div class="mm__track-title"></div>
-          <div class="radio-station-sub"></div>
+        <span class="mm__track-main">
+          <div class="mm__track-title"><span class="mm__track-title-run"></span></div>
+          <div class="radio-station-sub mm__track-sub"></div>
         </span>
         <span class="mm__track-dur"></span>
       `;
-      btn.querySelector(".mm__track-title").textContent = st.name;
+      const run = btn.querySelector(".mm__track-title-run");
+      if (run) {
+        const mini =
+          document.documentElement.dataset.displayMode === "mini" ||
+          document.getElementById("app")?.dataset?.displayMode === "mini";
+        if (active && mini) {
+          const esc = (s) =>
+            String(s)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;");
+          run.innerHTML = `<span>${esc(name)}</span><span aria-hidden="true">${esc(name)}</span>`;
+          run.classList.add("is-marquee");
+        } else {
+          run.textContent = name;
+        }
+      }
       btn.querySelector(".radio-station-sub").textContent = [st.genre, st.language]
         .filter(Boolean)
         .join(" · ");
@@ -347,6 +365,24 @@ export function initRadio(deps) {
 
   bindUi();
 
+  /**
+   * Mini dual-view: collapsed = player, open = station list.
+   * @param {boolean} collapsed
+   */
+  function setListCollapsed(collapsed) {
+    listCollapsed = !!collapsed;
+    els.root?.classList.toggle("is-list-collapsed", listCollapsed);
+    els.toggleList?.setAttribute("aria-expanded", listCollapsed ? "false" : "true");
+  }
+
+  function toggleListPanel() {
+    setListCollapsed(!listCollapsed);
+  }
+
+  function isListCollapsed() {
+    return listCollapsed;
+  }
+
   return {
     loadStations,
     togglePlay,
@@ -355,12 +391,11 @@ export function initRadio(deps) {
     syncVolumeUi,
     onMediaTakeover,
     isRadioActive,
+    setListCollapsed,
+    toggleListPanel,
+    isListCollapsed,
     getStationIndex() {
       return stationIndex;
-    },
-    getCurrentStation() {
-      if (stationIndex < 0 || stationIndex >= stations.length) return null;
-      return stations[stationIndex] || null;
     },
     getCurrentStation() {
       return stationIndex >= 0 ? stations[stationIndex] ?? null : null;

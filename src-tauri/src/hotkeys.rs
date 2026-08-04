@@ -80,6 +80,11 @@ pub fn set_enabled(on: bool) {
         edge_clear(&EDGE_CYCLE);
         edge_clear(&EDGE_PL);
         edge_clear(&EDGE_OFF);
+        edge_clear(&EDGE_THEME);
+        edge_clear(&EDGE_FS);
+        for e in &EDGE_NAV {
+            edge_clear(e);
+        }
         CYCLE_DOWN_MS.store(0, Ordering::Release);
         CYCLE_LONG_SENT.store(false, Ordering::Release);
     }
@@ -170,6 +175,52 @@ fn load_playlist() -> Option<KeyBinding> {
     load_slot(&PL_VKS, &PL_MODS)
 }
 
+// Extra rebindable globals: media / theme / fullscreen / nav 1–7
+static PLAY_VKS: AtomicU32 = AtomicU32::new(0);
+static PLAY_MODS: AtomicU32 = AtomicU32::new(0);
+static NEXT_VKS: AtomicU32 = AtomicU32::new(0);
+static NEXT_MODS: AtomicU32 = AtomicU32::new(0);
+static PREV_VKS: AtomicU32 = AtomicU32::new(0);
+static PREV_MODS: AtomicU32 = AtomicU32::new(0);
+static THEME_VKS: AtomicU32 = AtomicU32::new(0);
+static THEME_MODS: AtomicU32 = AtomicU32::new(0);
+static FS_VKS: AtomicU32 = AtomicU32::new(0);
+static FS_MODS: AtomicU32 = AtomicU32::new(0);
+// nav slots packed as 7 pairs — use mutex table for simplicity
+static EXTRA_NAV: Mutex<[Option<KeyBinding>; 7]> = Mutex::new([None; 7]);
+static NAV_ENABLED: AtomicBool = AtomicBool::new(true);
+
+fn store_play(b: KeyBinding) {
+    store_slot(&PLAY_VKS, &PLAY_MODS, b);
+}
+fn load_play() -> Option<KeyBinding> {
+    load_slot(&PLAY_VKS, &PLAY_MODS)
+}
+fn store_next(b: KeyBinding) {
+    store_slot(&NEXT_VKS, &NEXT_MODS, b);
+}
+fn load_next() -> Option<KeyBinding> {
+    load_slot(&NEXT_VKS, &NEXT_MODS)
+}
+fn store_prev(b: KeyBinding) {
+    store_slot(&PREV_VKS, &PREV_MODS, b);
+}
+fn load_prev() -> Option<KeyBinding> {
+    load_slot(&PREV_VKS, &PREV_MODS)
+}
+fn store_theme(b: KeyBinding) {
+    store_slot(&THEME_VKS, &THEME_MODS, b);
+}
+fn load_theme() -> Option<KeyBinding> {
+    load_slot(&THEME_VKS, &THEME_MODS)
+}
+fn store_fs(b: KeyBinding) {
+    store_slot(&FS_VKS, &FS_MODS, b);
+}
+fn load_fs() -> Option<KeyBinding> {
+    load_slot(&FS_VKS, &FS_MODS)
+}
+
 // ── emit ────────────────────────────────────────────────────────────
 
 static TX: OnceLock<SyncSender<&'static str>> = OnceLock::new();
@@ -191,6 +242,17 @@ static EDGE_PREV: AtomicBool = AtomicBool::new(false);
 static EDGE_CYCLE: AtomicBool = AtomicBool::new(false);
 static EDGE_PL: AtomicBool = AtomicBool::new(false);
 static EDGE_OFF: AtomicBool = AtomicBool::new(false);
+static EDGE_THEME: AtomicBool = AtomicBool::new(false);
+static EDGE_FS: AtomicBool = AtomicBool::new(false);
+static EDGE_NAV: [AtomicBool; 7] = [
+    AtomicBool::new(false),
+    AtomicBool::new(false),
+    AtomicBool::new(false),
+    AtomicBool::new(false),
+    AtomicBool::new(false),
+    AtomicBool::new(false),
+    AtomicBool::new(false),
+];
 /// Cycle key long-press → Status screen (ms since press; 0 = not held)
 static CYCLE_DOWN_MS: AtomicU64 = AtomicU64::new(0);
 static CYCLE_LONG_SENT: AtomicBool = AtomicBool::new(false);
@@ -425,6 +487,15 @@ fn token_to_vk(token: &str) -> Result<(u32, bool), String> {
         "down" | "arrowdown" => return Ok((VK_DOWN.0 as u32, false)),
         "left" | "arrowleft" => return Ok((VK_LEFT.0 as u32, false)),
         "right" | "arrowright" => return Ok((VK_RIGHT.0 as u32, false)),
+        "mediaplaypause" | "mediaplay" | "playpause" => {
+            return Ok((VK_MEDIA_PLAY_PAUSE.0 as u32, false));
+        }
+        "mediatracknext" | "medianext" | "nexttrack" => {
+            return Ok((VK_MEDIA_NEXT_TRACK.0 as u32, false));
+        }
+        "mediatrackprevious" | "mediaprev" | "previoustrack" | "prevtrack" => {
+            return Ok((VK_MEDIA_PREV_TRACK.0 as u32, false));
+        }
         _ => {}
     }
 
@@ -467,21 +538,48 @@ fn token_to_vk(token: &str) -> Result<(u32, bool), String> {
 
 // ── hook ────────────────────────────────────────────────────────────
 
+const NAV_ACTIONS: [&str; 7] = [
+    "nav_home",
+    "nav_media",
+    "nav_radio",
+    "nav_job",
+    "nav_fuel",
+    "nav_status",
+    "nav_settings",
+];
+
+/// LLKHF bit 0 = extended; Windows also sets transition state — we treat any
+/// extra KEYDOWN while edge already latched as repeat (edge_fire no-ops).
 fn hook_down(vk: u32, flags: u32) {
-    if is_play_pause_vk(vk) {
+    // Play / next / prev — configurable (defaults = media keys); single rising edge only
+    if let Some(b) = load_play() {
+        if hit_hook(&b, vk, flags) && mods_ok(&b) {
+            fire_play_pause();
+            return;
+        }
+    } else if is_play_pause_vk(vk) {
         fire_play_pause();
         return;
     }
-    if is_next_vk(vk) {
+    if let Some(b) = load_next() {
+        if hit_hook(&b, vk, flags) && mods_ok(&b) {
+            edge_fire(&EDGE_NEXT, "media_next");
+            return;
+        }
+    } else if is_next_vk(vk) {
         edge_fire(&EDGE_NEXT, "media_next");
         return;
     }
-    if is_prev_vk(vk) {
+    if let Some(b) = load_prev() {
+        if hit_hook(&b, vk, flags) && mods_ok(&b) {
+            edge_fire(&EDGE_PREV, "media_prev");
+            return;
+        }
+    } else if is_prev_vk(vk) {
         edge_fire(&EDGE_PREV, "media_prev");
         return;
     }
 
-    // Configurable actions — check playlist / off / cycle (cycle only tracks hold in poll)
     if let Some(b) = load_playlist() {
         if hit_hook(&b, vk, flags) && mods_ok(&b) {
             edge_fire(&EDGE_PL, "cycle_playlist");
@@ -494,27 +592,64 @@ fn hook_down(vk: u32, flags: u32) {
             return;
         }
     }
-    // Cycle key: short = cycle on release; long-hold = open_status (poll)
+    if let Some(b) = load_theme() {
+        if hit_hook(&b, vk, flags) && mods_ok(&b) {
+            edge_fire(&EDGE_THEME, "toggle_theme");
+            return;
+        }
+    }
+    if let Some(b) = load_fs() {
+        if hit_hook(&b, vk, flags) && mods_ok(&b) {
+            edge_fire(&EDGE_FS, "toggle_fullscreen");
+            return;
+        }
+    }
+    // Screen nav 1–7 (global; can be disabled via config)
+    if NAV_ENABLED.load(Ordering::Relaxed) {
+        if let Ok(nav) = EXTRA_NAV.lock() {
+            for (i, slot) in nav.iter().enumerate() {
+                if let Some(b) = slot {
+                    if hit_hook(b, vk, flags) && mods_ok(b) {
+                        edge_fire(&EDGE_NAV[i], NAV_ACTIONS[i]);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    // Cycle: track press in hook (poll completes short/long logic)
+    if let Some(b) = load_cycle() {
+        if hit_hook(&b, vk, flags) && mods_ok(&b) {
+            let t = now_ms();
+            if CYCLE_DOWN_MS.load(Ordering::Acquire) == 0 {
+                CYCLE_DOWN_MS.store(t, Ordering::Release);
+                CYCLE_LONG_SENT.store(false, Ordering::Release);
+            }
+        }
+    }
 }
 
 fn hook_up(vk: u32, flags: u32) {
-    if is_play_pause_vk(vk) {
-        if !play_held() {
+    if let Some(b) = load_play() {
+        if hit_hook(&b, vk, flags) && !held(&b) {
             edge_clear(&EDGE_PP);
         }
-        return;
+    } else if is_play_pause_vk(vk) && !play_held() {
+        edge_clear(&EDGE_PP);
     }
-    if is_next_vk(vk) {
-        if !next_held() {
+    if let Some(b) = load_next() {
+        if hit_hook(&b, vk, flags) && !held(&b) {
             edge_clear(&EDGE_NEXT);
         }
-        return;
+    } else if is_next_vk(vk) && !next_held() {
+        edge_clear(&EDGE_NEXT);
     }
-    if is_prev_vk(vk) {
-        if !prev_held() {
+    if let Some(b) = load_prev() {
+        if hit_hook(&b, vk, flags) && !held(&b) {
             edge_clear(&EDGE_PREV);
         }
-        return;
+    } else if is_prev_vk(vk) && !prev_held() {
+        edge_clear(&EDGE_PREV);
     }
     if let Some(b) = load_playlist() {
         if hit_hook(&b, vk, flags) && !held(&b) {
@@ -524,6 +659,25 @@ fn hook_up(vk: u32, flags: u32) {
     if let Some(b) = load_off() {
         if hit_hook(&b, vk, flags) {
             edge_clear(&EDGE_OFF);
+        }
+    }
+    if let Some(b) = load_theme() {
+        if hit_hook(&b, vk, flags) && !held(&b) {
+            edge_clear(&EDGE_THEME);
+        }
+    }
+    if let Some(b) = load_fs() {
+        if hit_hook(&b, vk, flags) && !held(&b) {
+            edge_clear(&EDGE_FS);
+        }
+    }
+    if let Ok(nav) = EXTRA_NAV.lock() {
+        for (i, slot) in nav.iter().enumerate() {
+            if let Some(b) = slot {
+                if hit_hook(b, vk, flags) && !held(b) {
+                    edge_clear(&EDGE_NAV[i]);
+                }
+            }
         }
     }
     if let Some(b) = load_cycle() {
@@ -568,14 +722,19 @@ fn hook_thread() {
 }
 
 // ── poll: cycle + next/prev + playlist/off (when pollable) ──────────
+// Media/next/prev/playlist: same as 1.0.1 — rising edge once, clear edge
+// immediately on release (feels snappy when remapped to normal keys).
+// Cycle only: 2-sample release hysteresis (anti-flicker) for short vs long-hold.
+
+const CYCLE_RELEASE_HYST: u32 = 2;
+static UP_CYC: AtomicU32 = AtomicU32::new(0);
 
 fn poll_thread() {
-    eprintln!("tmh: hotkey poll OK (cycle/next/prev/playlist)");
+    eprintln!("tmh: hotkey poll OK (1.0.1-style media edges + cycle hold)");
     loop {
         thread::sleep(Duration::from_millis(20));
 
         if !is_enabled() {
-            // Keep edges cleared while muted so nothing latches.
             edge_clear(&EDGE_PP);
             edge_clear(&EDGE_NEXT);
             edge_clear(&EDGE_PREV);
@@ -584,26 +743,43 @@ fn poll_thread() {
             CYCLE_DOWN_MS.store(0, Ordering::Release);
             CYCLE_LONG_SENT.store(false, Ordering::Release);
             edge_clear(&EDGE_CYCLE);
+            UP_CYC.store(0, Ordering::Release);
             continue;
         }
 
-        if !play_held() {
+        // Play: hook-primary (fire_play_pause + 550ms mute); poll only re-arms edge
+        let play_down = match load_play() {
+            Some(b) if mods_ok(&b) => held(&b),
+            None => play_held(),
+            _ => false,
+        };
+        if !play_down {
             edge_clear(&EDGE_PP);
         }
 
-        if next_held() {
+        // Next / prev / playlist — 1.0.1 model (immediate clear on release)
+        let next_down = match load_next() {
+            Some(b) if mods_ok(&b) => held(&b),
+            None => next_held(),
+            _ => false,
+        };
+        if next_down {
             edge_fire(&EDGE_NEXT, "media_next");
         } else {
             edge_clear(&EDGE_NEXT);
         }
 
-        if prev_held() {
+        let prev_down = match load_prev() {
+            Some(b) if mods_ok(&b) => held(&b),
+            None => prev_held(),
+            _ => false,
+        };
+        if prev_down {
             edge_fire(&EDGE_PREV, "media_prev");
         } else {
             edge_clear(&EDGE_PREV);
         }
 
-        // Playlist (poll when not extended-only)
         let pl_down = match load_playlist() {
             Some(b) if mods_ok(&b) => held(&b),
             _ => false,
@@ -631,6 +807,7 @@ fn poll_thread() {
             _ => false,
         };
         if cyc {
+            UP_CYC.store(0, Ordering::Release);
             let t = now_ms();
             let down = CYCLE_DOWN_MS.load(Ordering::Acquire);
             if down == 0 {
@@ -643,12 +820,17 @@ fn poll_thread() {
                 emit("open_status");
             }
         } else {
-            let down = CYCLE_DOWN_MS.swap(0, Ordering::AcqRel);
-            let long = CYCLE_LONG_SENT.swap(false, Ordering::AcqRel);
-            if down != 0 && !long {
-                emit("cycle_screen");
+            // Light hysteresis only for cycle release (not media)
+            let n = UP_CYC.fetch_add(1, Ordering::AcqRel) + 1;
+            if n >= CYCLE_RELEASE_HYST {
+                UP_CYC.store(0, Ordering::Release);
+                let down = CYCLE_DOWN_MS.swap(0, Ordering::AcqRel);
+                let long = CYCLE_LONG_SENT.swap(false, Ordering::AcqRel);
+                if down != 0 && !long {
+                    emit("cycle_screen");
+                }
+                edge_clear(&EDGE_CYCLE);
             }
-            edge_clear(&EDGE_CYCLE);
         }
     }
 }
@@ -682,30 +864,13 @@ pub fn setup_plugin(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         .spawn(move || emit_thread(app_e, rx))?;
 
     let cfg = load_config();
-    let cycle_spec = if cfg.global_cycle_hotkey.trim().is_empty() {
-        default_cycle_hotkey()
-    } else {
-        cfg.global_cycle_hotkey.clone()
-    };
-    let off_spec = if cfg.global_off_hotkey.trim().is_empty() {
-        default_off_hotkey()
-    } else {
-        cfg.global_off_hotkey.clone()
-    };
-    let pl_spec = if cfg.global_playlist_hotkey.trim().is_empty() {
-        default_playlist_hotkey()
-    } else {
-        cfg.global_playlist_hotkey.clone()
-    };
-
-    let cb = parse_binding(&cycle_spec).unwrap_or_else(|_| parse_binding("Numpad0").unwrap());
-    let ob = parse_binding(&off_spec).unwrap_or_else(|_| parse_binding("NumpadEnter").unwrap());
-    let pb =
-        parse_binding(&pl_spec).unwrap_or_else(|_| parse_binding("NumpadDecimal").unwrap());
-    store_cycle(cb);
-    store_off(ob);
-    store_playlist(pb);
-    apply_to_state(app, &cycle_spec, &off_spec, &pl_spec);
+    if let Err(e) = apply_from_config(app, &cfg) {
+        eprintln!("tmh: apply_from_config failed: {e} — forcing defaults");
+        let def = crate::media::AppConfig::default();
+        if let Err(e2) = apply_from_config(app, &def) {
+            eprintln!("tmh: default hotkeys also failed: {e2}");
+        }
+    }
 
     thread::spawn(|| {
         thread::sleep(Duration::from_millis(250));
@@ -721,7 +886,7 @@ pub fn setup_plugin(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn rebind_one(
+pub fn rebind_one(
     app: &AppHandle,
     kind: &str,
     new_spec: &str,
@@ -730,36 +895,66 @@ fn rebind_one(
     if spec.is_empty() {
         return Err("empty".into());
     }
-    let b = parse_binding(spec)?;
+    // Validate token first
+    let _b = parse_binding(spec)?;
     let mut cfg = load_config();
     match kind {
         "cycle" => {
-            store_cycle(b);
             edge_clear(&EDGE_CYCLE);
             CYCLE_DOWN_MS.store(0, Ordering::Release);
             CYCLE_LONG_SENT.store(false, Ordering::Release);
             cfg.global_cycle_hotkey = spec.to_string();
         }
         "off" => {
-            store_off(b);
             edge_clear(&EDGE_OFF);
             cfg.global_off_hotkey = spec.to_string();
         }
         "playlist" => {
-            store_playlist(b);
             edge_clear(&EDGE_PL);
             cfg.global_playlist_hotkey = spec.to_string();
         }
+        "play" => cfg.hotkey_play = spec.to_string(),
+        "next" => cfg.hotkey_next = spec.to_string(),
+        "prev" => cfg.hotkey_prev = spec.to_string(),
+        "theme" => cfg.hotkey_theme = spec.to_string(),
+        "fullscreen" => cfg.hotkey_fullscreen = spec.to_string(),
+        "navHome" => cfg.hotkey_nav_home = spec.to_string(),
+        "navMedia" => cfg.hotkey_nav_media = spec.to_string(),
+        "navRadio" => cfg.hotkey_nav_radio = spec.to_string(),
+        "navJob" => cfg.hotkey_nav_job = spec.to_string(),
+        "navVehicle" => cfg.hotkey_nav_vehicle = spec.to_string(),
+        "navStatus" => cfg.hotkey_nav_status = spec.to_string(),
+        "navSettings" => cfg.hotkey_nav_settings = spec.to_string(),
         _ => return Err(format!("unknown hotkey kind '{kind}'")),
     }
+    apply_from_config(app, &cfg)?;
     save_config(&cfg)?;
-    apply_to_state(
-        app,
-        &cfg.global_cycle_hotkey,
-        &cfg.global_off_hotkey,
-        &cfg.global_playlist_hotkey,
-    );
     Ok(spec.to_string())
+}
+
+/// Restore factory-default hotkey layout (all actions + nav enabled).
+pub fn reset_hotkeys_to_defaults(app: &AppHandle) -> Result<crate::media::AppConfig, String> {
+    let mut cfg = load_config();
+    let d = crate::media::AppConfig::default();
+    cfg.global_cycle_hotkey = d.global_cycle_hotkey;
+    cfg.global_off_hotkey = d.global_off_hotkey;
+    cfg.global_playlist_hotkey = d.global_playlist_hotkey;
+    cfg.hotkey_play = d.hotkey_play;
+    cfg.hotkey_next = d.hotkey_next;
+    cfg.hotkey_prev = d.hotkey_prev;
+    cfg.hotkey_theme = d.hotkey_theme;
+    cfg.hotkey_fullscreen = d.hotkey_fullscreen;
+    cfg.hotkey_nav_home = d.hotkey_nav_home;
+    cfg.hotkey_nav_media = d.hotkey_nav_media;
+    cfg.hotkey_nav_radio = d.hotkey_nav_radio;
+    cfg.hotkey_nav_job = d.hotkey_nav_job;
+    cfg.hotkey_nav_vehicle = d.hotkey_nav_vehicle;
+    cfg.hotkey_nav_status = d.hotkey_nav_status;
+    cfg.hotkey_nav_settings = d.hotkey_nav_settings;
+    cfg.nav_hotkeys_enabled = true;
+    apply_from_config(app, &cfg)?;
+    save_config(&cfg)?;
+    Ok(cfg)
 }
 
 pub fn rebind_cycle(app: &AppHandle, new_spec: &str) -> Result<String, String> {
@@ -792,12 +987,65 @@ pub fn apply_from_config(app: &AppHandle, cfg: &crate::media::AppConfig) -> Resu
         cfg.global_playlist_hotkey.clone()
     };
 
-    let cb = parse_binding(&cycle).map_err(|e| format!("cycle: {e}"))?;
-    let ob = parse_binding(&off).map_err(|e| format!("off: {e}"))?;
-    let pb = parse_binding(&pl).map_err(|e| format!("playlist: {e}"))?;
-    store_cycle(cb);
-    store_off(ob);
-    store_playlist(pb);
+    store_cycle(parse_binding(&cycle).map_err(|e| format!("cycle: {e}"))?);
+    store_off(parse_binding(&off).map_err(|e| format!("off: {e}"))?);
+    store_playlist(parse_binding(&pl).map_err(|e| format!("playlist: {e}"))?);
+
+    let play = if cfg.hotkey_play.trim().is_empty() {
+        "MediaPlayPause".to_string()
+    } else {
+        cfg.hotkey_play.clone()
+    };
+    let next = if cfg.hotkey_next.trim().is_empty() {
+        "MediaTrackNext".to_string()
+    } else {
+        cfg.hotkey_next.clone()
+    };
+    let prev = if cfg.hotkey_prev.trim().is_empty() {
+        "MediaTrackPrevious".to_string()
+    } else {
+        cfg.hotkey_prev.clone()
+    };
+    let theme = if cfg.hotkey_theme.trim().is_empty() {
+        "F10".to_string()
+    } else {
+        cfg.hotkey_theme.clone()
+    };
+    let fs = if cfg.hotkey_fullscreen.trim().is_empty() {
+        "F11".to_string()
+    } else {
+        cfg.hotkey_fullscreen.clone()
+    };
+    store_play(parse_binding(&play).map_err(|e| format!("play: {e}"))?);
+    store_next(parse_binding(&next).map_err(|e| format!("next: {e}"))?);
+    store_prev(parse_binding(&prev).map_err(|e| format!("prev: {e}"))?);
+    store_theme(parse_binding(&theme).map_err(|e| format!("theme: {e}"))?);
+    store_fs(parse_binding(&fs).map_err(|e| format!("fullscreen: {e}"))?);
+
+    let nav_specs = [
+        cfg.hotkey_nav_home.as_str(),
+        cfg.hotkey_nav_media.as_str(),
+        cfg.hotkey_nav_radio.as_str(),
+        cfg.hotkey_nav_job.as_str(),
+        cfg.hotkey_nav_vehicle.as_str(),
+        cfg.hotkey_nav_status.as_str(),
+        cfg.hotkey_nav_settings.as_str(),
+    ];
+    let defaults = ["1", "2", "3", "4", "5", "6", "7"];
+    let mut nav_arr: [Option<KeyBinding>; 7] = [None; 7];
+    for (i, spec) in nav_specs.iter().enumerate() {
+        let s = if spec.trim().is_empty() {
+            defaults[i]
+        } else {
+            spec.trim()
+        };
+        nav_arr[i] = Some(parse_binding(s).map_err(|e| format!("nav{}: {e}", i + 1))?);
+    }
+    if let Ok(mut g) = EXTRA_NAV.lock() {
+        *g = nav_arr;
+    }
+    NAV_ENABLED.store(cfg.nav_hotkeys_enabled, Ordering::SeqCst);
+
     edge_clear(&EDGE_CYCLE);
     edge_clear(&EDGE_OFF);
     edge_clear(&EDGE_PL);

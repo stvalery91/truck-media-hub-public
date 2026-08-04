@@ -1,0 +1,1057 @@
+/**
+ * Mini-screen (960×540) — ONLY under data-display-mode="mini"
+ * Button-driven tabular/text HMI (refs 10–13 Multitronics / OEM list).
+ * Tablet styles are NOT defined here.
+ */
+
+/* ——— Shell tokens ——— */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) {
+  --nav-width: 0px;
+  /* Match bottom strip height for visual balance */
+  --top-bar-h: 68px;
+  --bottom-bar-h: 68px;
+  --radius: 8px;
+  --radius-sm: 6px;
+
+  /* Readable OBD scale @ 960×540 (+~30% on small / chrome title ×3) */
+  --mini-fs-hero: clamp(32px, 6.2vmin, 44px);
+  --mini-fs-row: clamp(22px, 4.2vmin, 30px);
+  --mini-fs-body: clamp(22px, 4vmin, 28px);
+  --mini-fs-meta: clamp(18px, 3.4vmin, 22px);
+  --mini-fs-chrome: clamp(16px, 3vmin, 20px);
+  /* Top screen title ~3× prior chrome title */
+  --mini-fs-screen-title: clamp(42px, 8.5vmin, 58px);
+  --mini-fs-unit: clamp(16px, 2.9vmin, 20px);
+  --mini-fs-clock: clamp(28px, 5.5vmin, 40px);
+  --mini-gap: 8px;
+  --mini-cell-pad: 10px 12px;
+
+  grid-template-columns: 1fr;
+  grid-template-rows: var(--top-bar-h) 1fr var(--bottom-bar-h);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .nav-rail {
+  display: none !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .top-bar,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen-root,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bottom-bar {
+  grid-column: 1;
+}
+
+/* ========== TOP BAR 68px — title | meta | CLOCK rightmost ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .top-bar {
+  height: var(--top-bar-h);
+  min-height: var(--top-bar-h);
+  max-height: var(--top-bar-h);
+  box-sizing: border-box;
+  padding: 0 14px;
+  gap: 12px;
+  align-items: center;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .top-bar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--mini-fs-screen-title);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .top-bar__right {
+  flex: 0 0 auto;
+  margin-left: 0;
+  gap: 10px;
+  align-items: center;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .top-bar__time {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  font-size: var(--mini-fs-clock);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .top-bar__conn {
+  font-size: clamp(16px, 2.8vmin, 20px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #connection-label {
+  max-width: 5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .signal-bars {
+  height: 22px;
+  gap: 3px;
+  transform: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .signal-bars i {
+  width: 4px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .icon-bt {
+  width: 20px;
+  height: 20px;
+}
+
+/* ========== Screens ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen {
+  padding: 8px 12px 6px;
+  overflow: auto;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen__heading {
+  display: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen__sub {
+  font-size: var(--mini-fs-meta);
+  margin: 0 0 6px;
+  opacity: 0.9;
+}
+
+/* ========== HOME: 4 data rows; NP = marquee only when playing ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--home {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px 12px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .home-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  gap: var(--mini-gap);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .widget {
+  min-height: 0;
+  height: 100%;
+  padding: 10px 14px;
+  gap: 4px;
+  border-radius: var(--radius-sm);
+  justify-content: center;
+  box-shadow: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .widget__label {
+  display: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--home .widget__cover {
+  display: none !important;
+}
+
+/* Home primary ~1.5× previous mini scale */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .widget__title,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .widget__value {
+  font-size: clamp(40px, 8vmin, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .widget__meta {
+  font-size: clamp(20px, 3.6vmin, 26px);
+  margin: 0;
+  opacity: 0.92;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+}
+
+/* Now playing: empty shell when stopped */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-now-playing.is-mini-idle {
+  opacity: 0.35;
+  pointer-events: auto;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-now-playing.is-mini-idle .widget__row,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-now-playing.is-mini-idle .widget__title {
+  visibility: hidden;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-now-playing .widget__row {
+  width: 100%;
+  min-width: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-now-playing .widget__grow {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-np-title.is-marquee {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-np-title .mini-marquee__run {
+  display: inline-flex;
+  gap: 4em;
+  width: max-content;
+  animation: mini-marquee-scroll 18s linear infinite;
+  font-size: clamp(40px, 8vmin, 56px);
+  font-weight: 700;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #home-np-title .mini-marquee__run span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-right: 2em;
+}
+
+@keyframes mini-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* ========== JOB: pure row stack (not 2-col cards) ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .info-grid--job {
+  display: flex !important;
+  flex-direction: column;
+  grid-template-columns: none !important;
+  gap: 6px;
+  height: 100%;
+  min-height: 0;
+  align-content: stretch;
+}
+
+/* One line LTR: [name] [value…] — both left-aligned, fixed label column */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--job .job-card {
+  grid-column: 1 !important;
+  grid-row: auto !important;
+  flex: 1 1 0;
+  display: grid !important;
+  grid-template-columns: minmax(6.5em, 22%) minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: center;
+  justify-content: start;
+  column-gap: 16px;
+  row-gap: 0;
+  min-height: 0;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  text-align: left;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--job .job-card--route,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--job .job-card--cargo,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--job .job-card--rest {
+  grid-column: 1 !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--job .info-card__label {
+  grid-column: 1;
+  grid-row: 1;
+  order: 0;
+  font-size: clamp(16px, 2.8vmin, 20px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin: 0;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--job .info-card__value {
+  grid-column: 2;
+  grid-row: 1;
+  order: 0;
+  min-width: 0;
+  font-size: clamp(26px, 5vmin, 36px);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--job .info-card__hint {
+  display: none !important;
+}
+
+/* ========== VEHICLE: Multitronics grid ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mini-gap);
+  height: 100%;
+  min-height: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__fuel {
+  padding: var(--mini-cell-pad);
+  border-radius: var(--radius-sm);
+  flex: 0 0 auto;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__fuel-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__big {
+  order: 1;
+  font-size: var(--mini-fs-hero);
+  font-weight: 800;
+  line-height: 1;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__label {
+  order: 2;
+  font-size: var(--mini-fs-unit);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__sub {
+  font-size: var(--mini-fs-meta);
+  margin: 4px 0 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .gauge--veh {
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 4px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--mini-gap);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__grid .veh__cell:nth-child(n + 7) {
+  display: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--mini-cell-pad);
+  border-radius: var(--radius-sm);
+  min-height: 0;
+  gap: 4px;
+  box-shadow: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__val {
+  order: 1;
+  font-size: var(--mini-fs-hero);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__cell .veh__label {
+  order: 2;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .veh__foot {
+  display: none;
+}
+
+/* ========== STATUS: large wear rows (ref 10 list) ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--status .screen__sub {
+  display: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .status-panel {
+  gap: 10px;
+  padding: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .service-banner {
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .service-banner__icon {
+  width: 40px;
+  height: 40px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .service-banner__text strong {
+  font-size: var(--mini-fs-body);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .service-banner__text span {
+  font-size: var(--mini-fs-meta);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .wear-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .wear-row {
+  display: grid;
+  grid-template-columns: minmax(5.5em, 28%) 1fr minmax(3em, auto);
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .wear-row__label {
+  font-size: var(--mini-fs-body);
+  font-weight: 600;
+  min-width: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .wear-row__pct {
+  font-size: var(--mini-fs-row);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 2.8em;
+}
+
+/* Thick bars — was tiny */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .wear-bar {
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .wear-bar i {
+  height: 100%;
+  border-radius: 6px;
+  display: block;
+  min-width: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .status-wear-summary {
+  font-size: var(--mini-fs-meta);
+  font-weight: 600;
+  margin: 0;
+  padding: 0 4px;
+}
+
+/* Air / battery / AdBlue → one compact data row (not 3 frames) */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .status-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mini-gap);
+  padding: 0;
+  margin: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .status-notes p {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--mini-fs-meta);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========== MEDIA / RADIO — centered player · full list ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--media,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--radio {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm {
+  height: 100%;
+  min-height: 0;
+  padding: 8px 12px 10px;
+  gap: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__ambient,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__playlists-wrap,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__cover-wrap,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__cover,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .radio-dial {
+  display: none !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column;
+  grid-template-columns: none !important;
+}
+
+/* --- Player mode --- */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm.is-list-collapsed .mm__drawer {
+  display: none !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm.is-list-collapsed .mm__stage {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+  width: 100%;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm.is-list-collapsed .mm__vol-rail {
+  width: 40px;
+  flex-shrink: 0;
+  padding: 8px 0;
+  gap: 8px;
+  justify-content: center;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm.is-list-collapsed .mm__vol-track {
+  width: 40px;
+  margin: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm.is-list-collapsed .mm__vol-icon {
+  width: 32px;
+  height: 32px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm.is-list-collapsed .mm__vol-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Media/Radio text ≥2× prior mini scale; controls a bit lower */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm.is-list-collapsed .mm__center {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 10px 8px;
+  text-align: center;
+}
+
+/* Count / artist / album / times ~1.5×; controls slightly smaller */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-count {
+  font-size: clamp(26px, 4.5vmin, 34px);
+  margin: 0;
+  opacity: 0.95;
+  order: -1;
+  font-weight: 700;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__title {
+  font-size: clamp(40px, 7.5vmin, 54px);
+  font-weight: 800;
+  line-height: 1.12;
+  margin: 0;
+  max-width: 100%;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__byline {
+  font-size: clamp(30px, 5.5vmin, 40px);
+  margin: 0;
+  text-align: center;
+  opacity: 0.95;
+  font-weight: 600;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__byline .mm__album,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__byline #mm-artist,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__byline #radio-genre,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__byline #radio-meta {
+  font-size: inherit;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__progress-block {
+  width: 100%;
+  max-width: 560px;
+  margin: 10px 0 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__times {
+  font-size: clamp(26px, 4.5vmin, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Transport controls — slightly smaller */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 6px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__controls .btn--control {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  font-size: 1.1rem;
+  border-radius: 12px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__controls .btn--primary {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  font-size: 1.2rem;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .radio-status {
+  font-size: clamp(26px, 4.5vmin, 34px);
+  font-weight: 700;
+  text-align: center;
+  margin: 4px 0 0;
+}
+
+/* --- List mode (full content = track/station table) --- */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm:not(.is-list-collapsed) .mm__stage {
+  display: none !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm:not(.is-list-collapsed) .mm__drawer {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  flex: 1 1 auto;
+  display: flex !important;
+  flex-direction: column;
+  transform: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm:not(.is-list-collapsed) .mm__drawer-tab {
+  display: none !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm:not(.is-list-collapsed) .mm__drawer-body {
+  position: relative !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__list-head {
+  flex: 0 0 auto;
+  margin-bottom: 6px;
+}
+
+/* "Tracks / PlaylistName" above list — ~2× previous section label */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__list-head .mm__section-label {
+  font-size: clamp(32px, 6vmin, 42px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.98;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+/* ~5–6 equal rows in the visible list area */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__tracklist {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex !important;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__tracklist .mm__track {
+  flex: 0 0 calc((100% - 16px) / 5);
+  max-height: calc((100% - 16px) / 5);
+  min-height: 56px;
+  height: calc((100% - 16px) / 5);
+  padding: 8px 12px !important;
+  margin: 0;
+  box-sizing: border-box;
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: 3.5ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__tracklist .mm__track.is-active {
+  background: var(--accent-muted);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-idx {
+  font-size: clamp(20px, 3.6vmin, 26px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-main {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+}
+
+/* List titles ≥2× previous mini list type */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: clamp(28px, 5.2vmin, 36px) !important;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-title-run {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-title-run.is-marquee {
+  display: inline-flex;
+  gap: 3em;
+  width: max-content;
+  max-width: none;
+  text-overflow: clip;
+  animation: mini-marquee-scroll 16s linear infinite;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-title-run.is-marquee span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-right: 1.5em;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-sub,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .radio-station-sub {
+  font-size: clamp(18px, 3.2vmin, 24px) !important;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .mm__track-dur {
+  font-size: clamp(18px, 3.2vmin, 24px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ========== BOTTOM BAR 68px ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bottom-bar {
+  height: var(--bottom-bar-h);
+  min-height: var(--bottom-bar-h);
+  max-height: var(--bottom-bar-h);
+  box-sizing: border-box;
+  gap: 8px;
+  padding: 0 10px;
+  align-items: center;
+  overflow: hidden;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bottom-chip {
+  min-height: 48px;
+  height: 48px;
+  max-height: 48px;
+  padding: 0 12px;
+  gap: 8px;
+  font-size: clamp(18px, 3.2vmin, 22px);
+  border-radius: 999px;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bottom-chip strong {
+  font-size: clamp(18px, 3.2vmin, 22px);
+  font-weight: 700;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bottom-chip__fuel-ico {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: url("../assets/alerts/fuel_icon.svg") center / contain no-repeat;
+  mask: url("../assets/alerts/fuel_icon.svg") center / contain no-repeat;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bottom-chip__img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #bb-cruise,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #bb-rest,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #bb-job,
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) #bb-eta {
+  display: none !important;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-lights {
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  padding: 0 8px;
+  gap: 4px;
+  box-sizing: border-box;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light--sep {
+  width: 1px;
+  min-width: 1px;
+  flex: 0 0 1px;
+  height: 22px;
+  margin: 0 2px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light__ico {
+  width: 18px !important;
+  height: 18px !important;
+  display: block;
+  background-color: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light__ico--parking {
+  -webkit-mask-image: url("../assets/lights/parking.svg");
+  mask-image: url("../assets/lights/parking.svg");
+}
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light__ico--low {
+  -webkit-mask-image: url("../assets/lights/beam_low.svg");
+  mask-image: url("../assets/lights/beam_low.svg");
+}
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light__ico--high {
+  -webkit-mask-image: url("../assets/lights/beam_high.svg");
+  mask-image: url("../assets/lights/beam_high.svg");
+}
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light__ico--brake {
+  -webkit-mask-image: url("../assets/lights/park_brake.svg");
+  mask-image: url("../assets/lights/park_brake.svg");
+}
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-light__ico--hazard {
+  -webkit-mask-image: url("../assets/lights/hazard.svg");
+  mask-image: url("../assets/lights/hazard.svg");
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-theme {
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  min-width: 48px;
+  width: 48px;
+  padding: 0;
+  gap: 0;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-theme #btn-theme-label {
+  display: none;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-theme #btn-theme-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-settings {
+  display: inline-flex;
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  min-width: 48px;
+  width: 48px;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .bb-settings__ico {
+  width: 20px;
+  height: 20px;
+}
+
+/* ========== Idle — clock ~2× previous mini size ========== */
+html:is([data-display-mode="mini"], [data-display-mode="micro"]) .idle-clock {
+  font-size: clamp(5.6rem, 28vmin, 11rem);
+}
+
+html:is([data-display-mode="mini"], [data-display-mode="micro"]) .idle-clock-wrap {
+  padding: clamp(20px, 4vmin, 40px) clamp(28px, 6vmin, 56px);
+  max-width: min(96vw, 900px);
+}
+
+html:is([data-display-mode="mini"], [data-display-mode="micro"]) .idle-marquee {
+  bottom: 3vh;
+  font-size: var(--mini-fs-body);
+}
+
+/* ========== Settings ========== */
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--settings {
+  --set-nav-w: 100px;
+  --set-control-h: 30px;
+  padding: 8px 10px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .screen--settings .screen__heading {
+  display: block;
+  font-size: 18px;
+  margin: 0;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .settings-top {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  min-height: 36px;
+  align-items: center;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .settings-exit {
+  min-height: 34px;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .settings-nav__item {
+  min-height: 36px;
+  font-size: 11px;
+  padding: 6px 8px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .settings-panel__title {
+  font-size: 16px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .settings-panel__sub {
+  font-size: 12px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .settings-field__label {
+  font-size: 12px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .settings-input {
+  font-size: 14px;
+  min-height: 30px;
+}
+
+#app:is([data-display-mode="mini"], [data-display-mode="micro"]) .btn--soft {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 6px 12px;
+}

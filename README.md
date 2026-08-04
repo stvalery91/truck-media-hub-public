@@ -1,251 +1,188 @@
 # Truck Media Hub
 
-**Версия 1.0.1 — stable portable** (post field-test)  
-Windows HMI «как в кабине» для **Euro Truck Simulator 2** и **American Truck Simulator**.
+**Version 1.1.0** — portable Windows HMI for **Euro Truck Simulator 2** and **American Truck Simulator**.
 
-- Окно можно захватить через **PrismTextureStreamer** и показать на экране в кабине.
-- То же окно работает как **desktop / second-screen** рядом с игрой.
-- Локальный **аудиоплеер** (папки, ID3, обложки) + **Radio** (`live_streams.sii`).
-- **Телеметрия** ETS2/ATS: Funbit HTTP + Shared Memory (Job / Vehicle / Status / lights + park brake / hazard).
-- **Idle** screensaver, **OFF** black screen, глобальные numpad-хоткеи.
+- Capture the window with **PrismTextureStreamer** and show it on an in-cab display.
+- Or use it as a **desktop / second-screen** next to the game.
+- Local **music player** (folders, ID3, covers) + **Radio** (`live_streams.sii`).
+- **Telemetry**: Funbit HTTP + Shared Memory (Job / Vehicle / Status / lights).
+- **Idle** screensaver, **OFF** black screen, fully remappable global hotkeys.
+- **Display modes:** Tablet · Mini (960×540) · Micro (GPS safe-zone, free resize).
 - **i18n:** English / Русский / 中文 / Español / Türkçe.
-- Алерты: **LOW FUEL** (только с живым баком), износ → «Посетите автосервис!».
+- Alerts: **LOW FUEL** (live tank only), wear → service reminder.
 
-**Стек:** [Tauri 2](https://tauri.app/) (Rust + WebView2) + vanilla HTML/CSS/JS.  
-**Лицензия:** MIT (код). Демо-музыка — [`MUSIC_RIGHTS.md`](MUSIC_RIGHTS.md).  
-**Автор:** Валерий 10AVOID · [goga.zone/u/10avoid](https://goga.zone/u/10avoid)  
-**Release notes:** [`docs/RELEASE_1.0.1.md`](docs/RELEASE_1.0.1.md) · [1.0.0](docs/RELEASE_1.0.0.md)
+**Stack:** [Tauri 2](https://tauri.app/) (Rust + WebView2) + vanilla HTML/CSS/JS.  
+**License:** MIT (code). Demo music — [`MUSIC_RIGHTS.md`](MUSIC_RIGHTS.md).  
+**Author:** Valeriy 10AVOID · [goga.zone/u/10avoid](https://goga.zone/u/10avoid)  
+**Release notes:** [`docs/RELEASE_1.1.0.md`](docs/RELEASE_1.1.0.md) · [1.0.1](docs/RELEASE_1.0.1.md) · [1.0.0](docs/RELEASE_1.0.0.md)
 
 ### Windows Defender / SmartScreen
 
-Файл может определяться Windows Defender как подозрительный (**ложное срабатывание**).  
-Это нормально для новых программ **без цифровой подписи**. Можно добавить `truck-media-hub.exe` в исключения.
+The EXE may trigger a **false positive** (unsigned binary). Add `truck-media-hub.exe` to exclusions if needed.
 
 | | |
 |--|--|
-| Локально | `D:\progstudio4` |
-| GitHub (private) | https://github.com/stvalery91/truck-media-hub |
-| GitHub (public) | https://github.com/stvalery91/truck-media-hub-public |
-| **Скачать v1.0.1** | [TruckMediaHub-1.0.1-win64.zip](https://github.com/stvalery91/truck-media-hub-public/releases/download/v1.0.1/TruckMediaHub-1.0.1-win64.zip) |
-| Release page | https://github.com/stvalery91/truck-media-hub-public/releases/tag/v1.0.1 |
-| Продукт | Truck Media Hub **v1.0.1** (stable) |
-| Release notes | [`docs/RELEASE_1.0.1.md`](docs/RELEASE_1.0.1.md) |
-| Снимок | [`docs/STATUS_v1.0.1.md`](docs/STATUS_v1.0.1.md) |
-| План post-1.0 | [`docs/PLAN_POST_1.0.md`](docs/PLAN_POST_1.0.md) |
-| Work context | [`WORK_CONTEXT.md`](WORK_CONTEXT.md) |
-| Portable (локально) | `dist\TruckMediaHub-1.0.1-win64.zip` |
-| **Рабочий exe** | `src-tauri\target\release\truck-media-hub.exe` |
+| **Download v1.1.0** | [TruckMediaHub-1.1.0-win64.zip](https://github.com/stvalery91/truck-media-hub-public/releases/download/v1.1.0/TruckMediaHub-1.1.0-win64.zip) |
+| Release page | https://github.com/stvalery91/truck-media-hub-public/releases/tag/v1.1.0 |
+| Source | this repository |
+| Product | Truck Media Hub **v1.1.0** |
 
 ---
 
-## Запуск
+## Run
 
-### Release (основной путь)
+### Release build
 
 ```powershell
-cd D:\progstudio4\src-tauri
+cd src-tauri
 cargo build --release
 .\target\release\truck-media-hub.exe
 ```
 
-HTML/CSS **вшиваются в exe** при сборке. Правки в `src\` без `cargo build --release` в старом exe **не появятся**.
+Frontend files under `src/` are **embedded** at build time. Rebuild after UI changes.
 
 ### Dev
 
 ```powershell
-cd D:\progstudio4
 npm install
 npm run dev
 ```
 
-### Portable ZIP (дистрибутив)
+### Portable ZIP
 
 ```powershell
-cd D:\progstudio4
 npm run pack:portable
 ```
 
-Результат: `dist\TruckMediaHub-1.0.1-win64.zip`  
-(exe + `music/` + `live_streams.sii` + `MUSIC_RIGHTS.md` + docs)
+Output: `dist/TruckMediaHub-1.1.0-win64.zip` (exe + `music/` + `live_streams.sii` + docs).  
+Without rebuild: `npm run pack:portable:quick`.
 
-Без пересборки exe: `npm run pack:portable:quick`
+**Distribution:** portable ZIP only (installer is not the primary channel).  
+All public builds: [Releases](https://github.com/stvalery91/truck-media-hub-public/releases).
 
-**Распространение:** **portable ZIP only** (installer не основной канал).  
-Публичный бинарь: [Releases · truck-media-hub-public](https://github.com/stvalery91/truck-media-hub-public/releases) · прямая ссылка на v1.0.1 выше.
+### Demo music rights
 
-### Права на демо-музыку
+See [`MUSIC_RIGHTS.md`](MUSIC_RIGHTS.md) and **Settings → Rights**.  
+Non-commercial use with credit to **AIDOLLOID**; commercial use needs written permission.  
+App code is MIT (`LICENSE`); **music is not MIT**.
 
-См. [`MUSIC_RIGHTS.md`](MUSIC_RIGHTS.md) и **Settings → Права и использование**.  
-Некоммерческое — с указанием **AIDOLLOID** + сайт; коммерческое — письменное разрешение.  
-Код приложения — MIT (`LICENSE`); музыка — **не** MIT.
+### Language
 
-### Язык / Language
-
-Settings → **Language**. JSON-файлы: `src/locales/{en,ru,zh,es,tr}.json`.  
-По умолчанию — язык системы (если есть), иначе **English**.  
-Можно добавить свой `locales/xx.json` рядом с exe (portable).
+Settings → **Language**. Files: `src/locales/{en,ru,zh,es,tr}.json`.  
+Default: system language when available, else English.  
+You can add `locales/xx.json` next to the portable exe.
 
 ---
 
-## Горячие клавиши
+## Hotkeys
 
-### Глобальные (работают даже когда фокус в ETS2/ATS)
+### Global (work even when ETS2/ATS is focused)
 
-| Клавиша (default) | Действие |
-|---------|----------|
-| **Numpad 0** | Цикл: **Idle** → Home → Media → Radio → Job → Vehicle → Status (hold ≥0.7s → Status) |
-| **Numpad Enter** | OFF (чёрный экран) / wake; звук pause/resume |
-| **NumDel** | Смена плейлиста (Media) |
-| Media Play/Pause | Play / Pause (Media или Radio) |
-| Media Next / Previous | След. / пред. (трек или станция) |
+| Key (default) | Action |
+|---------------|--------|
+| **Numpad 0** | Cycle: **Idle** → Home → Media → Radio → Job → Vehicle → Status (hold ≥0.7s → Status) |
+| **Numpad Enter** | OFF (black) / wake; audio pause/resume |
+| **NumDel** | Playlist cycle (Media); on Mini/Micro: open track list first, then cycle folders |
+| Media Play/Pause | Play / Pause |
+| Media Next / Previous | Next / previous track or station |
 
-Cycle / OFF / playlist **переназначаются** в Settings → «Сменить…» (в Settings глобальные хоткеи отключены).
+Rebind in Settings. Globals are muted while Settings is open.
 
-NumLock off: Numpad0 ≈ Insert, NumDel ≈ Delete.
+> Run the game and TMH with the **same elevation** (both normal or both admin).
 
-> Игра и TMH — **одинаковые права** (оба обычные или оба от админа).  
-> В игре 1–4 заняты камерами — для кабины используйте Numpad0.
+### Local (TMH focused)
 
-### Локальные (когда окно TMH в фокусе)
-
-| Клавиша | Действие |
-|---------|----------|
+| Key | Action |
+|-----|--------|
 | `1`–`6` | Home / Media / Radio / Job / Vehicle / Status |
-| `7` | Settings (не в цикле Num0) |
+| `7` | Settings (not in Num0 cycle) |
 | `F10` | Day / Night |
-| `F11` | Полный экран |
-| `Space` | Play / Pause (на Media) |
+| `F11` | Fullscreen |
+| `Space` | Play / Pause (Media) |
 
 ---
 
-## Музыка
+## Music
 
-1. Положите MP3 / FLAC / M4A / OGG / WAV в `music/`  
-   - файлы в корне → плейлист **Основной**  
-   - подпапки 1-го уровня → отдельные плейлисты  
-2. Или **Папка…** / Настройки → обзор каталога → **Сканировать**
-3. Состояние плеера (трек, позиция, громкость) → `config.json`
+1. Put MP3 / FLAC / M4A / OGG / WAV under `music/`  
+   - root files → **Main** playlist  
+   - first-level subfolders → separate playlists  
+2. Or Settings → browse folder → **Scan**  
+3. Player state → `config.json` next to the exe  
 
-## Radio (internet streams)
+## Radio
 
-1. **Settings** → поле **Radio · live_streams.sii** → **Обзор…** (файл из ETS2/ATS) → **Загрузить**.  
-2. Вкладка **Radio** — станции справа; ошибка/нет файла — **no signal**.  
-3. Одновременно с Media играет **только один** источник.
-
----
-
-## Телеметрия (Funbit + Shared Memory)
-
-TMH поддерживает **два источника** (Настройки → «Источник телеметрии»):
-
-| Режим | Описание |
-|-------|----------|
-| **auto** (по умолчанию) | Сначала SHM (`Local\SCSTelemetry`), если нет — Funbit HTTP |
-| **shm** | Только [scs-sdk-plugin](https://github.com/RenCloud/scs-sdk-plugin) Shared Memory |
-| **funbit** | Только [Funbit ets2-telemetry-server](https://github.com/Funbit/ets2-telemetry-server) |
-
-### Funbit
-1. Установите Funbit server + плагин  
-2. Запустите сервер и игру  
-3. URL по умолчанию: `http://127.0.0.1:25555/api/ets2/telemetry`
-
-### Shared Memory (без HTTP-сервера)
-1. Установите **scs-sdk-plugin** (RenCloud) в папку `bin/win_x64/plugins` ETS2/ATS  
-2. Запустите игру  
-3. В TMH: источник **shm** или **auto**
-
-Без игры/плагина: **offline**, **музыка работает**.
-
-### Игровое время и часовые пояса
-
-TMH показывает **реальное игровое время** из телеметрии (то же, что Funbit `game.time`).
-
-Часы **в кабине** ETS2/ATS могут отличаться, если в меню игры включена опция **часовых поясов** (локальное «географическое» время на карте).
-
-**Рекомендация:** при использовании Truck Media Hub **отключите часовые пояса** в настройках игры — тогда кабинные часы и TMH будут совпадать.
+1. Settings → **Radio · live_streams.sii** → Browse → Load  
+2. **Radio** screen — stations list; missing file → **no signal**  
+3. Only one of Media / Radio plays at a time  
 
 ---
 
-## PrismTextureStreamer (экран в кабине)
+## Telemetry (Funbit + Shared Memory)
 
-Репозиторий авторов: **[PrismTextureStreamer](https://github.com/Baldywaldy09/PrismTextureStreamer)** (Baldywaldy09).
+| Mode | Description |
+|------|-------------|
+| **auto** (default) | SHM first (`Local\SCSTelemetry`), else Funbit HTTP |
+| **shm** | [scs-sdk-plugin](https://github.com/RenCloud/scs-sdk-plugin) only |
+| **funbit** | [Funbit ets2-telemetry-server](https://github.com/Funbit/ets2-telemetry-server) only |
 
-1. Запустите **Truck Media Hub** (лучше **frameless** + **1920×1080** — в Настройках).  
-2. В игре откройте Prism (часто **Ctrl+F8**).  
-3. Добавьте GPS / Dashboard / **Custom screen**.  
-4. Источник: окно **Truck Media Hub** (по заголовку / exe).  
-5. Target resolution ≈ **1920×1080**.
+Default Funbit URL: `http://127.0.0.1:25555/api/ets2/telemetry`.  
+Without the game: **offline** (music still works).
 
-TMH не требует прав администратора и не пишет в системные папки.
-
-Чеклист:
-
-- [ ] Окно стабильно 1920×1080  
-- [ ] Frameless без лишней рамки Windows  
-- [ ] Игра + Funbit + TMH одновременно без лагов  
-- [ ] Media работает без телеметрии  
+**Tip:** disable in-game **time zones** if you want cabin clocks to match TMH game time.
 
 ---
 
-## Экраны
+## PrismTextureStreamer (in-cab screen)
 
-| Экран | Содержание |
-|-------|------------|
-| **Idle** | Заставка: крупные игровые часы + aero-фон (day/night). **Не в левом меню**, 1-я в цикле Num0 |
-| **Home** | Now Playing, Job, Fuel, Truck (крупные виджеты) |
-| **Media** | Плейлисты, обложка, seek/controls, vertical volume, drawer треков |
-| **Radio** | Internet radio из `live_streams.sii`, станции справа, no signal |
-| **OFF** | Чёрный экран, иконка power слева внизу. Только **NumEnter**. Звук pause/resume |
-| **Job** | Маршрут, груз, остаток, доход, отдых (`nextRestStopTime`), лимит — **без карты** (map отложена) |
-| **Vehicle** | Live dashboard: топливо, speed/gear/cruise, RPM, temps, air, battery, AdBlue |
-| **Status** | Износ (SHM `damage.*` / Funbit `wear*`) + заметки |
-| **Settings** | Музыка (папка+скан только здесь), Funbit, poll, source, окно, помощь, about |
+Upstream: [PrismTextureStreamer](https://github.com/Baldywaldy09/PrismTextureStreamer).
 
-**Bottom bar:** fuel · speed · CC (если вкл) · job · ETA · rest (если есть) · **свет: P / ближний / дальний**
-
-## Настройки (клавиша `5`)
-
-- Папка музыки + **Сканировать** (не на экране Media)  
-- Funbit URL, интервал, источник telemetry  
-- Frameless, размер окна (позиция/размер persist)  
-- Блок **Помощь · клавиши** и **О приложении**
-
-Файл: `config.json` рядом с exe / в корне при `npm run dev`.
+1. Run **Truck Media Hub** (prefer **frameless** + **1920×1080** in Settings for cabin tablet).  
+2. In-game: open Prism (often **Ctrl+F8**).  
+3. Capture window **Truck Media Hub**.  
+4. **Mini** / **Micro** modes for smaller in-cab screens (Settings → Display).  
 
 ---
 
-## Структура
+## Screens
+
+| Screen | Content |
+|--------|---------|
+| **Idle** | Large game clock + aero (not in left nav; first in Num0 cycle) |
+| **Home** | Now Playing, Job, Fuel, Truck |
+| **Media** | Playlists / tracks, controls, volume |
+| **Radio** | Internet radio from `live_streams.sii` |
+| **OFF** | Black sleep (NumEnter only) |
+| **Job** | Route, cargo, remain, income, rest, limit |
+| **Vehicle** | Fuel, speed, gear, RPM, temps, … |
+| **Status** | Wear bars + notes |
+| **Settings** | Paths, telemetry, window, display mode, hotkeys, about |
+
+**Bottom bar:** fuel · speed · lights · theme · Settings gear (Mini/Micro)
+
+Config: `config.json` next to the exe.
+
+---
+
+## Project layout
 
 ```
 truck-media-hub/
-├── src/                 # Frontend
-├── src-tauri/           # Rust (media, telemetry, window)
-├── music/               # треки (не в git)
-├── cache/covers/
+├── src/           # Frontend
+├── src-tauri/     # Rust backend
+├── music/         # tracks (not in git)
+├── docs/          # release notes
 ├── config.example.json
-├── WORK_CONTEXT.md
+├── LICENSE
+├── MUSIC_RIGHTS.md
 └── README.md
 ```
 
 ---
 
-## План
+## Security
 
-1. Shell ✅  
-2. Media Core ✅  
-3. Telemetry (Funbit) ✅  
-4. Polish + Settings + Prism guide ✅  
-4b. Shared Memory (scs-sdk-plugin) ✅  
-5. Cabin UI redesign (rail, Media, Vehicle, Status, day theme) ✅  
-6. Release polish: screenshots, Prism smoke, cover-palette (later)  
-
-Контекст для агента/продолжения: **`WORK_CONTEXT.md`**.
-
----
-
-## Безопасность
-
-- Сеть: только localhost Funbit (по умолчанию)  
-- Без админ-прав  
-- Portable: данные рядом с exe  
-- Открытый код (MIT)
+- Network: localhost Funbit by default  
+- No admin rights required  
+- Portable: data next to exe  
+- Open source (MIT)

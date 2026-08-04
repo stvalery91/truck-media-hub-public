@@ -1,7 +1,7 @@
 //! Apply / persist main window geometry and decorations.
 //! Geometry is stored and restored in **physical** pixels to avoid DPI skew.
 
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Size};
+use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, PhysicalSize, Size};
 
 use crate::media::{load_config, save_config, AppConfig, WindowGeometry};
 
@@ -18,6 +18,48 @@ fn sane_size(w: f64, h: f64) -> (f64, f64) {
         1080.0
     };
     (w, h)
+}
+
+/// Micro mode: free cursor resize — allow small GPS-sized windows.
+fn sane_size_micro(w: f64, h: f64) -> (f64, f64) {
+    let w = if w.is_finite() && (400.0..=7680.0).contains(&w) {
+        w
+    } else {
+        960.0
+    };
+    let h = if h.is_finite() && (200.0..=4320.0).contains(&h) {
+        h
+    } else {
+        540.0
+    };
+    (w, h)
+}
+
+fn is_micro_mode(cfg: &AppConfig) -> bool {
+    cfg.display_mode.eq_ignore_ascii_case("micro")
+}
+
+/// Micro: low min size + free resize. Tablet/mini: stock tauri.conf mins (unchanged).
+pub fn apply_resize_policy(app: &AppHandle, mode: &str) -> Result<(), String> {
+    let win = app
+        .get_webview_window("main")
+        .ok_or_else(|| "main window not found".to_string())?;
+
+    let _ = win.set_resizable(true);
+
+    if mode.eq_ignore_ascii_case("micro") {
+        // Allow drag-resize to match in-game micro GPS frames
+        win.set_min_size(Some(Size::Logical(LogicalSize::new(400.0, 200.0))))
+            .map_err(|e| format!("set_min_size: {e}"))?;
+        // Clear max so user can grow freely
+        let _ = win.set_max_size(None::<Size>);
+    } else {
+        // Match tauri.conf.json defaults (do not change tablet/mini policy)
+        win.set_min_size(Some(Size::Logical(LogicalSize::new(1280.0, 720.0))))
+            .map_err(|e| format!("set_min_size: {e}"))?;
+        let _ = win.set_max_size(None::<Size>);
+    }
+    Ok(())
 }
 
 fn sane_pos(x: f64, y: f64) -> Option<(i32, i32)> {
@@ -41,7 +83,14 @@ pub fn apply_config_to_window(app: &AppHandle, cfg: &AppConfig) -> Result<(), St
         eprintln!("tmh: set_decorations: {e}");
     }
 
-    let (w, h) = sane_size(cfg.window_width, cfg.window_height);
+    // Micro: unlock free resize before applying size (tauri.conf min is 1280×720)
+    let _ = apply_resize_policy(app, &cfg.display_mode);
+
+    let (w, h) = if is_micro_mode(cfg) {
+        sane_size_micro(cfg.window_width, cfg.window_height)
+    } else {
+        sane_size(cfg.window_width, cfg.window_height)
+    };
     // Always physical — matches what we save from inner_size/outer_position
     if let Err(e) = win.set_size(Size::Physical(PhysicalSize::new(w.round() as u32, h.round() as u32)))
     {
@@ -76,8 +125,12 @@ pub fn apply_config_to_window(app: &AppHandle, cfg: &AppConfig) -> Result<(), St
 }
 
 pub fn save_geometry(geo: WindowGeometry) -> Result<AppConfig, String> {
-    let (w, h) = sane_size(geo.width, geo.height);
     let mut cfg = load_config();
+    let (w, h) = if is_micro_mode(&cfg) {
+        sane_size_micro(geo.width, geo.height)
+    } else {
+        sane_size(geo.width, geo.height)
+    };
     cfg.window_width = w;
     cfg.window_height = h;
     if let Some((x, y)) = sane_pos(geo.x, geo.y) {

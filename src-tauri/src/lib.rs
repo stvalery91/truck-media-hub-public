@@ -164,6 +164,10 @@ fn config_update_settings(
 ) -> Result<AppConfig, String> {
     let mut cfg = load_config();
 
+    // Track which side-effects are actually needed (partial panel saves).
+    let mut touch_hotkeys = false;
+    let mut touch_window = false;
+
     if let Some(p) = update.music_path {
         if !p.trim().is_empty() {
             cfg.music_path = p.trim().to_string();
@@ -192,6 +196,7 @@ fn config_update_settings(
     }
     if let Some(f) = update.frameless {
         cfg.frameless = f;
+        touch_window = true;
     }
     if let Some(t) = update.theme {
         let t = t.trim().to_ascii_lowercase();
@@ -204,29 +209,110 @@ fn config_update_settings(
         }
     }
     if let Some(w) = update.window_width {
-        cfg.window_width = w.clamp(800.0, 7680.0);
+        cfg.window_width = w.clamp(640.0, 7680.0);
+        touch_window = true;
     }
     if let Some(h) = update.window_height {
-        cfg.window_height = h.clamp(600.0, 4320.0);
+        // Mini 540 / micro 360 (scaled mini canvas)
+        cfg.window_height = h.clamp(360.0, 4320.0);
+        touch_window = true;
     }
 
     if let Some(hk) = update.global_cycle_hotkey {
         let hk = hk.trim().to_string();
         if !hk.is_empty() {
             cfg.global_cycle_hotkey = hk;
+            touch_hotkeys = true;
         }
     }
     if let Some(hk) = update.global_off_hotkey {
         let hk = hk.trim().to_string();
         if !hk.is_empty() {
             cfg.global_off_hotkey = hk;
+            touch_hotkeys = true;
         }
     }
     if let Some(hk) = update.global_playlist_hotkey {
         let hk = hk.trim().to_string();
         if !hk.is_empty() {
             cfg.global_playlist_hotkey = hk;
+            touch_hotkeys = true;
         }
+    }
+    fn set_hk(target: &mut String, v: Option<String>, touched: &mut bool) {
+        if let Some(hk) = v {
+            let hk = hk.trim().to_string();
+            if !hk.is_empty() {
+                *target = hk;
+                *touched = true;
+            }
+        }
+    }
+    set_hk(&mut cfg.hotkey_play, update.hotkey_play, &mut touch_hotkeys);
+    set_hk(&mut cfg.hotkey_next, update.hotkey_next, &mut touch_hotkeys);
+    set_hk(&mut cfg.hotkey_prev, update.hotkey_prev, &mut touch_hotkeys);
+    set_hk(&mut cfg.hotkey_theme, update.hotkey_theme, &mut touch_hotkeys);
+    set_hk(
+        &mut cfg.hotkey_fullscreen,
+        update.hotkey_fullscreen,
+        &mut touch_hotkeys,
+    );
+    set_hk(
+        &mut cfg.hotkey_nav_home,
+        update.hotkey_nav_home,
+        &mut touch_hotkeys,
+    );
+    set_hk(
+        &mut cfg.hotkey_nav_media,
+        update.hotkey_nav_media,
+        &mut touch_hotkeys,
+    );
+    set_hk(
+        &mut cfg.hotkey_nav_radio,
+        update.hotkey_nav_radio,
+        &mut touch_hotkeys,
+    );
+    set_hk(
+        &mut cfg.hotkey_nav_job,
+        update.hotkey_nav_job,
+        &mut touch_hotkeys,
+    );
+    set_hk(
+        &mut cfg.hotkey_nav_vehicle,
+        update.hotkey_nav_vehicle,
+        &mut touch_hotkeys,
+    );
+    set_hk(
+        &mut cfg.hotkey_nav_status,
+        update.hotkey_nav_status,
+        &mut touch_hotkeys,
+    );
+    set_hk(
+        &mut cfg.hotkey_nav_settings,
+        update.hotkey_nav_settings,
+        &mut touch_hotkeys,
+    );
+    if let Some(v) = update.nav_hotkeys_enabled {
+        cfg.nav_hotkeys_enabled = v;
+        touch_hotkeys = true;
+    }
+    if let Some(mode) = update.display_mode {
+        let m = mode.trim().to_ascii_lowercase();
+        if m == "mini" || m == "tablet" || m == "cabin" || m == "compact" || m == "micro" {
+            cfg.display_mode = if m == "micro" {
+                "micro".into()
+            } else if m == "mini" || m == "compact" {
+                "mini".into()
+            } else {
+                "tablet".into()
+            };
+        }
+    }
+    if let Some(w) = update.tablet_window_width {
+        cfg.tablet_window_width = w.clamp(800.0, 7680.0);
+    }
+    if let Some(h) = update.tablet_window_height {
+        cfg.tablet_window_height = h.clamp(600.0, 4320.0);
     }
     if let Some(loc) = update.locale {
         let loc = loc.trim().to_ascii_lowercase();
@@ -234,13 +320,30 @@ fn config_update_settings(
             cfg.locale = loc;
         }
     }
+    if let Some(scheme) = update.day_color_scheme {
+        let s = scheme.trim().to_ascii_lowercase();
+        if matches!(
+            s.as_str(),
+            "blue" | "default" | "ice" | "emerald" | "burgundy" | "ember"
+        ) {
+            cfg.day_color_scheme = if s == "default" { "blue".into() } else { s };
+        }
+    }
 
-    // Validate + apply bindings before persisting (reject unknown key tokens).
-    hotkeys::apply_from_config(&app, &cfg)
-        .map_err(|e| format!("hotkey binding failed: {e}"))?;
+    // Rebind globals only when hotkey fields were part of this update.
+    if touch_hotkeys {
+        hotkeys::apply_from_config(&app, &cfg)
+            .map_err(|e| format!("hotkey binding failed: {e}"))?;
+    }
 
     save_config(&cfg)?;
-    let _ = window_util::apply_config_to_window(&app, &cfg);
+
+    // Re-apply decorations/size only when window fields changed.
+    // Previously every Save (incl. day color scheme) called apply_config_to_window
+    // and could strip the OS frame / jump geometry.
+    if touch_window {
+        let _ = window_util::apply_config_to_window(&app, &cfg);
+    }
 
     Ok(cfg)
 }
@@ -258,6 +361,12 @@ fn window_get_geometry(app: tauri::AppHandle) -> Result<WindowGeometry, String> 
 #[tauri::command]
 fn window_set_frameless(app: tauri::AppHandle, frameless: bool) -> Result<(), String> {
     window_util::set_frameless(&app, frameless)
+}
+
+/// Micro: free OS-frame resize; tablet/mini keep default min size.
+#[tauri::command]
+fn window_set_resize_policy(app: tauri::AppHandle, mode: String) -> Result<(), String> {
+    window_util::apply_resize_policy(&app, &mode)
 }
 
 #[tauri::command]
@@ -278,6 +387,16 @@ fn hotkeys_rebind_off(app: tauri::AppHandle, hotkey: String) -> Result<String, S
 #[tauri::command]
 fn hotkeys_rebind_playlist(app: tauri::AppHandle, hotkey: String) -> Result<String, String> {
     hotkeys::rebind_playlist(&app, &hotkey)
+}
+
+#[tauri::command]
+fn hotkeys_rebind(app: tauri::AppHandle, kind: String, hotkey: String) -> Result<String, String> {
+    hotkeys::rebind_one(&app, &kind, &hotkey)
+}
+
+#[tauri::command]
+fn hotkeys_reset_defaults(app: tauri::AppHandle) -> Result<AppConfig, String> {
+    hotkeys::reset_hotkeys_to_defaults(&app)
 }
 
 #[tauri::command]
@@ -350,10 +469,13 @@ pub fn run() {
             window_save_geometry,
             window_get_geometry,
             window_set_frameless,
+            window_set_resize_policy,
             window_reset_layout,
             hotkeys_rebind_cycle,
             hotkeys_rebind_off,
             hotkeys_rebind_playlist,
+            hotkeys_rebind,
+            hotkeys_reset_defaults,
             hotkeys_get_cycle,
             hotkeys_set_enabled
         ])

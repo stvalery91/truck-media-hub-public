@@ -498,7 +498,7 @@
   border: none;
   border-left: 1px solid var(--border);
   border-radius: 14px 0 0 14px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--drawer-tab-bg, rgba(0, 0, 0, 0.28));
   color: var(--text-secondary);
   font: inherit;
   font-size: 1.1rem;
@@ -524,7 +524,7 @@
 
 .mm:not(.is-list-collapsed) .mm__drawer-tab {
   color: var(--accent);
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--drawer-tab-bg-open, rgba(0, 0, 0, 0.22));
 }
 
 .mm__drawer-body {
@@ -534,7 +534,7 @@
   display: none;
   flex-direction: column;
   padding: 14px 16px 12px 12px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--drawer-body-bg, rgba(0, 0, 0, 0.2));
   border-left: 1px solid var(--border);
   border-radius: 0;
   box-shadow: none;

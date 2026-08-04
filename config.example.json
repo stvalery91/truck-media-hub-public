@@ -1,6 +1,6 @@
 {
   "musicPath": "music",
-  "theme": "dark",
+  "theme": "day",
   "volume": 0.7,
   "shuffle": false,
   "repeatMode": "off",
@@ -18,6 +18,23 @@
   "globalCycleHotkey": "Numpad0",
   "globalOffHotkey": "NumpadEnter",
   "globalPlaylistHotkey": "NumpadDecimal",
+  "hotkeyPlay": "MediaPlayPause",
+  "hotkeyNext": "MediaTrackNext",
+  "hotkeyPrev": "MediaTrackPrevious",
+  "hotkeyTheme": "F10",
+  "hotkeyFullscreen": "F11",
+  "hotkeyNavHome": "1",
+  "hotkeyNavMedia": "2",
+  "hotkeyNavRadio": "3",
+  "hotkeyNavJob": "4",
+  "hotkeyNavVehicle": "5",
+  "hotkeyNavStatus": "6",
+  "hotkeyNavSettings": "7",
+  "navHotkeysEnabled": true,
+  "displayMode": "tablet",
+  "tabletWindowWidth": 1920,
+  "tabletWindowHeight": 1080,
   "radioStreamsPath": "live_streams.sii",
-  "locale": "en"
+  "locale": "en",
+  "dayColorScheme": "blue"
 }

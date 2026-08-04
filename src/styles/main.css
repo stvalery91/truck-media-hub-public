@@ -43,7 +43,7 @@ body {
   align-items: stretch;
   gap: 6px;
   padding: 10px 10px 12px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--nav-rail-bg, rgba(0, 0, 0, 0.28));
   border-right: 1px solid var(--border);
   z-index: 5;
   min-height: 0;
@@ -100,7 +100,7 @@ body {
 .nav-item.is-active {
   background: var(--accent-muted);
   color: var(--accent);
-  box-shadow: inset 0 0 0 2px rgba(74, 163, 239, 0.45);
+  box-shadow: inset 0 0 0 2px var(--focus-ring, rgba(74, 163, 239, 0.45));
 }
 
 .nav-item__icon {
@@ -114,7 +114,7 @@ body {
   flex: 0 1 auto;
   min-height: 0;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--icon-well-bg, rgba(255, 255, 255, 0.07));
 }
 
 .nav-item__icon svg {
@@ -169,7 +169,6 @@ body {
   grid-column: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 20px;
   padding: 0 28px;
   background: var(--status-bar-bg);
@@ -178,6 +177,8 @@ body {
 }
 
 .top-bar__title {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: var(--fs-top-title);
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -188,13 +189,18 @@ body {
   display: flex;
   align-items: center;
   gap: 18px;
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 .top-bar__time {
+  flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: var(--fs-top-time);
   letter-spacing: 0.05em;
+  /* Rightmost edge of top bar */
+  margin-left: 8px;
 }
 
 /* 5 signal bars — small → large */
@@ -339,7 +345,7 @@ body {
 .btn--primary-text {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0a1628;
+  color: var(--on-accent, #0a1628);
   font-weight: 700;
 }
 
@@ -353,7 +359,7 @@ body {
 .btn--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0a1628;
+  color: var(--on-accent, #0a1628);
 }
 
 .btn--ghost.is-on {
@@ -1154,7 +1160,7 @@ body {
   min-height: 88px;
   padding: 16px 28px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--chip-bg, rgba(255, 255, 255, 0.06));
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: var(--fs-bottom);
@@ -1539,13 +1545,56 @@ body {
   line-height: 1;
 }
 
+/*
+ * Settings gear in bottom bar — hidden on tablet (left rail has Settings).
+ * Shown only in mini.css under data-display-mode="mini".
+ */
+.bb-settings {
+  display: none;
+  appearance: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  min-height: 72px;
+  max-height: 72px;
+  min-width: 72px;
+  padding: 0 16px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bb-settings:hover,
+.bb-settings:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+  color: var(--accent);
+  outline: none;
+}
+
+.bb-settings__ico {
+  width: 28px;
+  height: 28px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ——— Settings (desktop density — NOT cabin-scale) ———
  * Settings is for the PC player, not the truck monitor.
  * All sizes use px so they ignore global --fs-* cabin rem scale.
  */
 
 .screen--settings {
-  /* local design tokens */
+  /* local design tokens — desktop density for forms, BC-style nav */
   --set-fs: 13px;
   --set-fs-sm: 12px;
   --set-fs-lg: 15px;
@@ -1554,20 +1603,155 @@ body {
   --set-control-h: 34px;
   --set-radius: 8px;
   --set-gap: 12px;
+  --set-nav-w: 168px;
 
   font-size: var(--set-fs);
   line-height: 1.4;
-  /* allow selecting paths / help text while configuring */
   user-select: text;
   -webkit-user-select: text;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .screen--settings .screen__heading {
-  margin: 0 0 14px;
+  margin: 0;
   font-size: var(--set-fs-title);
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.25;
+}
+
+/* H3: top bar + master-detail */
+.settings-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-top__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.settings-top__locale {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Leave Settings → cabin loop (Home). Needed on mini: no nav rail + hotkeys muted. */
+.settings-exit {
+  min-height: var(--set-control-h, 34px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.settings-shell {
+  display: grid;
+  grid-template-columns: var(--set-nav-w) minmax(0, 1fr);
+  gap: 14px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0;
+}
+
+.settings-nav__item {
+  appearance: none;
+  border: 1px solid transparent;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--text-secondary);
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.settings-nav__item:hover,
+.settings-nav__item:focus-visible {
+  border-color: rgba(74, 163, 239, 0.35);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.settings-nav__item.is-active {
+  background: var(--accent-muted);
+  border-color: rgba(74, 163, 239, 0.55);
+  color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.settings-panels {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
+  padding-bottom: 20px;
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.settings-panel[hidden] {
+  display: none !important;
+}
+
+.settings-panel__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.settings-panel__sub {
+  margin: -6px 0 4px;
+  font-size: var(--set-fs-sm);
+  color: var(--text-muted);
+}
+
+.settings-hotkeys {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.14);
 }
 
 /* Compact buttons only inside Settings */

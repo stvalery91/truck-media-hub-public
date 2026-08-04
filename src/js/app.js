@@ -181,15 +181,24 @@ function syncVolumeTrackLength() {
 }
 
 function bindVolumeTrackResize() {
+  const onWinResize = () => {
+    syncVolumeTrackLength();
+    try {
+      updateMicroFitScale();
+    } catch {
+      /* early */
+    }
+  };
   const tracks = document.querySelectorAll(".mm__vol-track");
   if (!tracks.length || typeof ResizeObserver === "undefined") {
     syncVolumeTrackLength();
-    window.addEventListener("resize", () => syncVolumeTrackLength());
+    window.addEventListener("resize", onWinResize);
     return;
   }
   const ro = new ResizeObserver(() => syncVolumeTrackLength());
   tracks.forEach((t) => ro.observe(t));
   requestAnimationFrame(() => syncVolumeTrackLength());
+  window.addEventListener("resize", onWinResize);
 }
 
 function loadTheme() {
@@ -203,12 +212,43 @@ function applyTheme(next) {
   theme = next === "night" ? "night" : "day";
   els.root.setAttribute("data-theme", theme);
   localStorage.setItem(THEME_KEY, theme);
+  // Day color scheme only affects day CSS; attr kept when switching night/day
+  try {
+    applyDayColorScheme(
+      typeof config !== "undefined" && config?.dayColorScheme
+        ? config.dayColorScheme
+        : "blue"
+    );
+  } catch {
+    applyDayColorScheme("blue");
+  }
   const icon = document.getElementById("btn-theme-icon");
   const label = document.getElementById("btn-theme-label");
   if (icon) icon.textContent = theme === "night" ? "☾" : "☀";
   if (label) label.textContent = theme === "night" ? t("theme.night") : t("theme.day");
   if (els.btnTheme) {
     els.btnTheme.title = theme === "night" ? "Day (F10)" : "Night (F10)";
+  }
+}
+
+/**
+ * Day palette: blue | ice | emerald | burgundy | ember
+ * Only restyles CSS vars under [data-theme="day"] (bg + accent + text).
+ * @param {string} scheme
+ */
+function applyDayColorScheme(scheme) {
+  const s = String(scheme || "blue").toLowerCase();
+  const id = ["blue", "ice", "emerald", "burgundy", "ember"].includes(s)
+    ? s
+    : "blue";
+  if (els.root) {
+    if (id === "blue") els.root.removeAttribute("data-day-scheme");
+    else els.root.setAttribute("data-day-scheme", id);
+  }
+  const appEl = document.getElementById("app");
+  if (appEl) {
+    if (id === "blue") appEl.removeAttribute("data-day-scheme");
+    else appEl.setAttribute("data-day-scheme", id);
   }
 }
 
@@ -219,17 +259,91 @@ function toggleTheme() {
 /**
  * Global cycle (Numpad0): Idle first, then cabin screens.
  * Settings / Off excluded. Idle & Off are NOT left-nav items.
+ * Mini inserts Media list + Radio list as separate cycle steps.
  */
-const CYCLE_ORDER = ["idle", "home", "media", "radio", "job", "fuel", "status"];
+const CYCLE_ORDER_TABLET = ["idle", "home", "media", "radio", "job", "fuel", "status"];
+/** @type {string[]} */
+const CYCLE_ORDER_MINI = [
+  "idle",
+  "home",
+  "media",
+  "mediaList",
+  "radio",
+  "radioList",
+  "job",
+  "fuel",
+  "status",
+];
+
+function getCycleOrder() {
+  return isMiniMode() ? CYCLE_ORDER_MINI : CYCLE_ORDER_TABLET;
+}
+
+/** Resolve cycle slot id from screen + mini list/player view */
+function getCurrentCycleSlot() {
+  if (isMiniMode() && currentScreen === "media") {
+    const root = document.getElementById("mm-root");
+    const listOpen = root && !root.classList.contains("is-list-collapsed");
+    return listOpen ? "mediaList" : "media";
+  }
+  if (isMiniMode() && currentScreen === "radio") {
+    const listOpen = radioApi?.isListCollapsed?.() === false;
+    return listOpen ? "radioList" : "radio";
+  }
+  return currentScreen;
+}
+
+/**
+ * @param {string} slot cycle id (may be mediaList / radioList on mini)
+ */
+function goToCycleSlot(slot) {
+  if (slot === "mediaList") {
+    showScreen("media", { miniView: "list" });
+    return;
+  }
+  if (slot === "radioList") {
+    showScreen("radio", { miniView: "list" });
+    return;
+  }
+  if (slot === "media") {
+    showScreen("media", { miniView: "player" });
+    return;
+  }
+  if (slot === "radio") {
+    showScreen("radio", { miniView: "player" });
+    return;
+  }
+  showScreen(/** @type {any} */ (slot));
+}
+
+function updateScreenChromeTitle(name, miniView) {
+  if (!els.screenTitle) return;
+  if (name === "idle" || name === "off") {
+    els.screenTitle.textContent = "";
+    return;
+  }
+  if (isMiniMode() && name === "media" && miniView === "list") {
+    // Top bar: screen name only (playlist name lives above the track list)
+    els.screenTitle.textContent = t("media.tracksTitle") || "Tracks";
+    return;
+  }
+  if (isMiniMode() && name === "radio" && miniView === "list") {
+    els.screenTitle.textContent = t("radio.stations") || "Stations";
+    return;
+  }
+  els.screenTitle.textContent = screenTitle(name);
+}
 
 /**
  * @param {keyof typeof SCREENS} name
+ * @param {{ miniView?: "player"|"list" }} [opts]
  */
-function showScreen(name) {
+function showScreen(name, opts) {
   if (!SCREENS[name]) return;
   if (appIsOff && name !== "off") return;
   const prev = currentScreen;
   currentScreen = name;
+  const miniView = opts?.miniView;
 
   for (const [key, el] of Object.entries(els.screens)) {
     if (!el) continue;
@@ -246,13 +360,20 @@ function showScreen(name) {
     btn.classList.toggle("is-active", !!navKey && k === navKey);
   });
 
-  if (els.screenTitle) {
-    els.screenTitle.textContent =
-      name === "idle" || name === "off" ? "" : screenTitle(name);
-  }
   if (name === "media" || name === "radio") {
+    if (isMiniMode()) {
+      const view = miniView === "list" || miniView === "player" ? miniView : "player";
+      if (name === "media") setMiniMediaView(view);
+      if (name === "radio") setMiniRadioView(view);
+      updateScreenChromeTitle(name, view);
+    } else {
+      updateScreenChromeTitle(name);
+    }
     requestAnimationFrame(() => syncVolumeTrackLength());
+  } else {
+    updateScreenChromeTitle(name);
   }
+
   if (name === "idle") {
     syncIdleClock();
     syncIdleMarquee();
@@ -326,19 +447,20 @@ function syncIdleMarquee() {
 }
 
 function cycleScreen() {
+  const order = getCycleOrder();
   // Num0 wakes from OFF, then continues the screen loop
   if (appIsOff) {
     void (async () => {
       await exitOffMode();
-      const idx = CYCLE_ORDER.indexOf(currentScreen);
-      const next = CYCLE_ORDER[(idx < 0 ? 0 : idx + 1) % CYCLE_ORDER.length];
-      showScreen(/** @type {any} */ (next));
+      const idx = order.indexOf(getCurrentCycleSlot());
+      const next = order[(idx < 0 ? 0 : idx + 1) % order.length];
+      goToCycleSlot(next);
     })();
     return;
   }
-  const idx = CYCLE_ORDER.indexOf(currentScreen);
-  const next = CYCLE_ORDER[(idx < 0 ? 0 : idx + 1) % CYCLE_ORDER.length];
-  showScreen(/** @type {any} */ (next));
+  const idx = order.indexOf(getCurrentCycleSlot());
+  const next = order[(idx < 0 ? 0 : idx + 1) % order.length];
+  goToCycleSlot(next);
 }
 
 /** Snapshot + black screen (NumEnter). Resume audio from same media second / radio station. */
@@ -408,37 +530,95 @@ function toggleOffMode() {
   else enterOffMode();
 }
 
-/** Home “Now Playing” widget — media track OR live radio station */
+/**
+ * Home “Now Playing” widget — media track OR live radio station.
+ * Mini: empty when not playing; one marquee line (title · artist) when playing.
+ */
 function updateHomeNowPlaying() {
+  const widget = document.getElementById("home-now-playing");
   const title = document.getElementById("home-np-title");
   const artist = document.getElementById("home-np-artist");
   const cover = document.getElementById("home-np-cover");
   if (!title) return;
 
-  // Prefer radio when it owns the audio element
+  const playing =
+    !audio.paused && (audioSource === "media" || audioSource === "radio");
+
+  /** @type {string} */
+  let lineTitle = "";
+  /** @type {string} */
+  let lineMeta = "";
+  let isRadio = false;
+
   if (audioSource === "radio" && radioApi) {
     const st =
       typeof radioApi.getCurrentStation === "function"
         ? radioApi.getCurrentStation()
         : null;
     if (st && (radioApi.isRadioActive?.() || !audio.paused)) {
-      title.textContent = st.name || t("radio.noSignal");
-      if (artist) {
-        const bits = [st.genre, st.language, st.bitrate].filter(Boolean);
-        artist.textContent = bits.length
-          ? bits.join(" · ")
-          : t("home.radioLive");
-      }
-      if (cover) {
-        cover.style.backgroundImage = "";
-        cover.classList.add("widget__cover--radio");
-      }
-      return;
+      isRadio = true;
+      lineTitle = st.name || t("radio.noSignal");
+      const bits = [st.genre, st.language, st.bitrate].filter(Boolean);
+      lineMeta = bits.length ? bits.join(" · ") : t("home.radioLive");
     }
   }
 
-  const track = queue[queueIndex] ?? null;
+  if (!isRadio) {
+    const track = queue[queueIndex] ?? null;
+    if (track && (playing || audioSource === "media")) {
+      lineTitle = track.title || "Track";
+      lineMeta = track.artist || "—";
+    }
+  }
+
+  // ——— Mini: blank when stopped; single scrolling line when playing ———
+  if (isMiniMode()) {
+    const live =
+      playing &&
+      ((audioSource === "radio" && isRadio) ||
+        (audioSource === "media" && !!queue[queueIndex]));
+    widget?.classList.toggle("is-mini-idle", !live);
+    if (artist) {
+      artist.textContent = "";
+      artist.hidden = true;
+    }
+    if (cover) {
+      cover.style.backgroundImage = "";
+      cover.classList.remove("widget__cover--radio");
+    }
+    if (!live) {
+      title.textContent = "";
+      title.classList.remove("is-marquee");
+      title.removeAttribute("data-marquee");
+      return;
+    }
+    const line = lineMeta ? `${lineTitle}  ·  ${lineMeta}` : lineTitle;
+    title.hidden = false;
+    title.textContent = line;
+    title.classList.add("is-marquee");
+    title.setAttribute("data-marquee", line);
+    // Duplicate text for seamless CSS marquee
+    title.innerHTML = `<span class="mini-marquee__run"><span>${escapeHtml(line)}</span><span aria-hidden="true">${escapeHtml(line)}</span></span>`;
+    return;
+  }
+
+  // ——— Tablet: full widget ———
+  if (artist) artist.hidden = false;
+  title.classList.remove("is-marquee");
+  title.removeAttribute("data-marquee");
+
+  if (isRadio) {
+    title.textContent = lineTitle;
+    if (artist) artist.textContent = lineMeta;
+    if (cover) {
+      cover.style.backgroundImage = "";
+      cover.classList.add("widget__cover--radio");
+    }
+    return;
+  }
+
   if (cover) cover.classList.remove("widget__cover--radio");
+  const track = queue[queueIndex] ?? null;
   if (!track) {
     title.textContent = t("home.noTrack");
     if (artist) artist.textContent = t("home.openMedia");
@@ -456,8 +636,19 @@ function updateHomeNowPlaying() {
   }
 }
 
-/** Absolute UI gate for play/pause only — backend should already be single-fire. */
+/** @param {string} s */
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Play/pause only — same 500ms gate as 1.0.1 (hook already single-fires next/prev). */
 let lastPlayPauseUi = 0;
+/** Short guard if local+global both deliver the same press (not a “feel lag” debounce). */
+let lastCycleUi = 0;
 
 async function initGlobalHotkeys() {
   try {
@@ -473,9 +664,13 @@ async function initGlobalHotkeys() {
       if (currentScreen === "settings") return;
       if (settingsApi?.isCapturing?.()) return;
       switch (action) {
-        case "cycle_screen":
+        case "cycle_screen": {
+          const t = Date.now();
+          if (t - lastCycleUi < 200) return;
+          lastCycleUi = t;
           cycleScreen();
           break;
+        }
         case "open_status":
           if (!appIsOff) showScreen("status");
           break;
@@ -491,6 +686,7 @@ async function initGlobalHotkeys() {
           break;
         }
         case "media_next":
+          // No extra debounce — backend edge is enough (snappy like 1.0.1)
           if (!appIsOff) stepFromGlobal(1);
           break;
         case "media_prev":
@@ -499,12 +695,172 @@ async function initGlobalHotkeys() {
         case "cycle_playlist":
           if (!appIsOff) cyclePlaylist();
           break;
+        case "toggle_theme":
+          if (!appIsOff) toggleTheme();
+          break;
+        case "toggle_fullscreen":
+          if (!appIsOff) void toggleFullscreen();
+          break;
+        case "nav_home":
+          if (!appIsOff) showScreen("home");
+          break;
+        case "nav_media":
+          if (!appIsOff) showScreen("media");
+          break;
+        case "nav_radio":
+          if (!appIsOff) showScreen("radio");
+          break;
+        case "nav_job":
+          if (!appIsOff) showScreen("job");
+          break;
+        case "nav_fuel":
+          if (!appIsOff) showScreen("fuel");
+          break;
+        case "nav_status":
+          if (!appIsOff) showScreen("status");
+          break;
+        case "nav_settings":
+          if (!appIsOff) showScreen("settings");
+          break;
         default:
           break;
       }
     });
   } catch (err) {
     console.warn("global hotkeys listen", err);
+  }
+}
+
+function displayModeOf() {
+  return (
+    config?.displayMode ||
+    document.documentElement.dataset.displayMode ||
+    document.getElementById("app")?.dataset?.displayMode ||
+    "tablet"
+  ).toLowerCase();
+}
+
+/** Mini layout logic (no rail, dual media, cycle lists) — also used by micro. */
+function isMiniMode() {
+  const m = displayModeOf();
+  return m === "mini" || m === "compact" || m === "micro";
+}
+
+/**
+ * Micro: same 960×540 window as mini; UI fitted into 900×360 top safe zone
+ * (game crops GPS stream — see refer/micro.png). Layout = mini, no reflow.
+ */
+function isMicroMode() {
+  return displayModeOf() === "micro";
+}
+
+/**
+ * Mini Media/Radio: player (list collapsed) vs track/station list.
+ * Tablet keeps drawer/localStorage behavior via restoreListPanelState.
+ * @param {"player"|"list"} view
+ */
+function setMiniMediaView(view) {
+  const root = document.getElementById("mm-root");
+  if (!root) return;
+  if (view === "list") {
+    root.classList.remove("is-list-collapsed");
+  } else {
+    root.classList.add("is-list-collapsed");
+  }
+  syncTrackListPanelUi();
+  syncMediaListSectionLabel();
+  if (currentScreen === "media") updateScreenChromeTitle("media", view);
+}
+
+/**
+ * @param {"player"|"list"} view
+ */
+function setMiniRadioView(view) {
+  if (!radioApi?.setListCollapsed) return;
+  radioApi.setListCollapsed(view !== "list");
+  if (currentScreen === "radio") updateScreenChromeTitle("radio", view);
+}
+
+/** Default mini media/radio to text player (not list). */
+function ensureMiniPlayerViews() {
+  if (!isMiniMode()) return;
+  setMiniMediaView("player");
+  setMiniRadioView("player");
+}
+
+/**
+ * Apply tablet / mini display mode (CSS + optional window size already in config).
+ * @param {string} mode
+ * @param {any} [cfg]
+ */
+/**
+ * Micro only: map mini 960×540 canvas into GPS-visible rect (refer/micro2 + field tweak).
+ * Field feedback: top was cropped ~50–60px → lower safe top; right had black strip → wider.
+ * Fractions of window client; anisotropic scale fills the box. Free resize kept.
+ */
+const MICRO_SAFE = {
+  // fractions of window client (960×540 reference)
+  left: 0.002,
+  top: 0.12, // ~65px @ 540 — was ~0.02; content was clipped ~50–60px at top in-game
+  width: 0.996, // was 0.956 — kill remaining black pixels on the right
+  height: 0.62, // slightly shorter so bottom stays inside after top shift
+};
+
+function updateMicroFitScale() {
+  const root = document.documentElement;
+  if (!isMicroMode()) {
+    root.style.removeProperty("--micro-fit-scale-x");
+    root.style.removeProperty("--micro-fit-scale-y");
+    root.style.removeProperty("--micro-safe-left");
+    root.style.removeProperty("--micro-safe-top");
+    return;
+  }
+  const vw = Math.max(1, window.innerWidth || 960);
+  const vh = Math.max(1, window.innerHeight || 540);
+  const safeW = vw * MICRO_SAFE.width;
+  const safeH = vh * MICRO_SAFE.height;
+  const left = vw * MICRO_SAFE.left;
+  const top = vh * MICRO_SAFE.top;
+  // Stretch design canvas exactly over the safe rect (matches marked micro2 area)
+  const scaleX = safeW / 960;
+  const scaleY = safeH / 540;
+  root.style.setProperty("--micro-fit-scale-x", String(scaleX));
+  root.style.setProperty("--micro-fit-scale-y", String(scaleY));
+  root.style.setProperty("--micro-safe-left", `${left}px`);
+  root.style.setProperty("--micro-safe-top", `${top}px`);
+}
+
+function applyDisplayMode(mode, cfg) {
+  const m = (mode || "tablet").toLowerCase();
+  let normalized = "tablet";
+  if (m === "micro") normalized = "micro";
+  else if (m === "mini" || m === "compact") normalized = "mini";
+
+  document.documentElement.dataset.displayMode = normalized;
+  const appEl = document.getElementById("app");
+  if (appEl) appEl.dataset.displayMode = normalized;
+  if (cfg) {
+    config = { ...config, ...cfg, displayMode: normalized };
+  }
+  if (normalized === "mini" || normalized === "micro") {
+    ensureMiniPlayerViews();
+  } else {
+    restoreListPanelState();
+  }
+  // Micro: unlock free OS resize (min size); other modes restore defaults
+  try {
+    void invoke("window_set_resize_policy", { mode: normalized });
+  } catch {
+    /* browser preview */
+  }
+  updateMicroFitScale();
+  try {
+    updateHomeNowPlaying();
+    if (normalized === "mini" || normalized === "micro" || currentScreen === "media") {
+      renderTrackList();
+    }
+  } catch {
+    /* early boot */
   }
 }
 
@@ -603,17 +959,30 @@ function renderTrackList() {
   queue.forEach((track, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "mm__track" + (current && track.id === current.id ? " is-active" : "");
+    const active = !!(current && track.id === current.id);
+    btn.className = "mm__track" + (active ? " is-active" : "");
+    const ttl = track.title || "Track";
+    const art = track.artist || "";
     btn.innerHTML = `
       <span class="mm__track-idx">${i + 1}</span>
-      <span>
-        <div class="mm__track-title"></div>
+      <span class="mm__track-main">
+        <div class="mm__track-title"><span class="mm__track-title-run"></span></div>
         <div class="mm__track-sub"></div>
       </span>
       <span class="mm__track-dur">${formatTime(track.duration)}</span>
     `;
-    btn.querySelector(".mm__track-title").textContent = track.title;
-    btn.querySelector(".mm__track-sub").textContent = track.artist;
+    const run = btn.querySelector(".mm__track-title-run");
+    if (run) {
+      // Active row: marquee needs duplicated text; others plain
+      if (active && isMiniMode()) {
+        run.innerHTML = `<span>${escapeHtml(ttl)}</span><span aria-hidden="true">${escapeHtml(ttl)}</span>`;
+        run.classList.add("is-marquee");
+      } else {
+        run.textContent = ttl;
+      }
+    }
+    const sub = btn.querySelector(".mm__track-sub");
+    if (sub) sub.textContent = art;
     btn.addEventListener("click", () => void playAtIndex(i, true));
     els.trackList.appendChild(btn);
 
@@ -697,6 +1066,12 @@ function selectPlaylist(id, autoPlayFirst = false) {
   const pl = getPlaylist(id);
   if (!pl) return;
   activePlaylistId = id;
+  syncMediaListSectionLabel();
+  if (isMiniMode() && currentScreen === "media") {
+    const root = document.getElementById("mm-root");
+    const listOpen = root && !root.classList.contains("is-list-collapsed");
+    if (listOpen) updateScreenChromeTitle("media", "list");
+  }
   queue = pl.tracks.slice();
   queueIndex = queue.length ? 0 : -1;
   rebuildShuffleOrder(false);
@@ -708,12 +1083,27 @@ function selectPlaylist(id, autoPlayFirst = false) {
   if (autoPlayFirst && queue.length) void playAtIndex(0, true);
 }
 
-/** Global hotkey: cycle playlists (NumDel). */
-function cyclePlaylist() {
+/**
+ * Header above track list: "Tracks / PlaylistFolderName" (mini + tablet drawer).
+ */
+function syncMediaListSectionLabel() {
+  const el = document.getElementById("mm-list-section-label");
+  if (!el) return;
+  const pl = getPlaylist(activePlaylistId);
+  const folder = (pl?.name || "").trim();
+  // Title key (not media.tracks which is "{n} tracks" for counts)
+  const tracks = t("media.tracksTitle") || "Tracks";
+  el.textContent = folder ? `${tracks} / ${folder}` : tracks;
+}
+
+/**
+ * Advance active music playlist folder (shared tablet + mini-when-on-list).
+ */
+function cyclePlaylistFolders() {
   const list = library.playlists ?? [];
   if (list.length < 2) {
     setStatus(list.length ? "Один плейлист" : "Нет плейлистов");
-    return;
+    return false;
   }
   const idx = Math.max(
     0,
@@ -723,10 +1113,57 @@ function cyclePlaylist() {
   selectPlaylist(next.id, true);
   setStatus(next.name || "");
   updateTrackCountLabel();
-  // ensure scroll after re-render (hotkey path)
+  syncMediaListSectionLabel();
   requestAnimationFrame(() => {
     requestAnimationFrame(() => scrollActivePlaylistIntoView());
   });
+  return true;
+}
+
+/**
+ * Global playlist hotkey (NumDel):
+ * Mini Media:
+ *   1st press (player or not on list) → open Tracks list
+ *   further presses while list open → cycle playlist folders
+ * Mini Radio:
+ *   1st press → open Stations list
+ *   further → next station
+ * Tablet → cycle playlist folders only
+ */
+function cyclePlaylist() {
+  if (isMiniMode()) {
+    if (currentScreen !== "media" && currentScreen !== "radio") {
+      // Jump into media list first (cabin: playlist key finds library)
+      showScreen("media", { miniView: "list" });
+      syncMediaListSectionLabel();
+      setStatus(t("media.tracksTitle") || "Tracks");
+      return;
+    }
+    if (currentScreen === "media") {
+      const root = document.getElementById("mm-root");
+      const listOpen = root && !root.classList.contains("is-list-collapsed");
+      if (!listOpen) {
+        setMiniMediaView("list");
+        syncMediaListSectionLabel();
+        setStatus(t("media.tracksTitle") || "Tracks");
+        return;
+      }
+      cyclePlaylistFolders();
+      return;
+    }
+    if (currentScreen === "radio") {
+      const listOpen = radioApi?.isListCollapsed?.() === false;
+      if (!listOpen) {
+        setMiniRadioView("list");
+        setStatus(t("radio.stations") || "Stations");
+        return;
+      }
+      radioApi?.step?.(1);
+      return;
+    }
+  }
+
+  cyclePlaylistFolders();
 }
 
 function syncTrackListPanelUi() {
@@ -1167,114 +1604,82 @@ function onKeyDown(event) {
     return;
   }
 
+  // OS / WebView auto-repeat — never multi-fire actions
+  if (event.repeat) {
+    return;
+  }
+
   const tag = event.target?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || event.target?.isContentEditable) {
     return;
   }
 
-  // In Settings: only theme / fullscreen — no local tab / off / playlist shortcuts
-  // (global hotkeys are already muted via hotkeys_set_enabled).
+  // Settings: globals muted — no local screen shortcuts
   if (currentScreen === "settings") {
-    if (event.code === "F10") {
-      event.preventDefault();
-      toggleTheme();
-    } else if (event.code === "F11") {
-      event.preventDefault();
-      void toggleFullscreen();
-    }
-    return;
-  }
-
-  // Numpad Enter — toggle OFF (also handled globally via hook)
-  if (event.code === "NumpadEnter") {
-    event.preventDefault();
-    toggleOffMode();
     return;
   }
 
   if (appIsOff) {
-    // Only power wake / NumEnter while off
     return;
   }
 
-  switch (event.code) {
-    case "Digit1":
-    case "Numpad1":
-      event.preventDefault();
-      showScreen("home");
-      break;
-    case "Digit2":
-    case "Numpad2":
-      event.preventDefault();
-      showScreen("media");
-      break;
-    case "Digit3":
-    case "Numpad3":
-      event.preventDefault();
-      showScreen("radio");
-      break;
-    case "Digit4":
-    case "Numpad4":
-      event.preventDefault();
-      showScreen("job");
-      break;
-    case "Digit5":
-    case "Numpad5":
-      event.preventDefault();
-      showScreen("fuel");
-      break;
-    case "Digit6":
-    case "Numpad6":
-      event.preventDefault();
-      showScreen("status");
-      break;
-    case "Digit7":
-    case "Numpad7":
-    case "Digit0":
-    case "Numpad0":
-      // local only: settings via 7 (0 may be cycle globally — keep settings as 7)
-      if (event.code === "Digit7" || event.code === "Numpad7") {
+  const cfg = config || {};
+  const navOn = cfg.navHotkeysEnabled !== false;
+
+  /**
+   * Local fallback only for keys the global hook may miss when focused.
+   * Play / next / prev / playlist / cycle / off → **global only** (1.0.1 snappy edge
+   * in Rust; avoids double-fire + sticky debounce when remapped to normal keys).
+   */
+  const matchKey = (spec, code, key) => {
+    const s = (spec || "").trim();
+    if (!s || s.includes("+")) return false;
+    if (/^Digit\d$/.test(code) && s === code.slice(5)) return true;
+    if (/^Numpad\d$/.test(code) && (s === code || s === code.slice(6))) return true;
+    if (s === code) return true;
+    if (s.length === 1 && key && s.toLowerCase() === String(key).toLowerCase()) return true;
+    return false;
+  };
+
+  if (matchKey(cfg.hotkeyTheme || "F10", event.code, event.key)) {
+    event.preventDefault();
+    toggleTheme();
+    return;
+  }
+  if (matchKey(cfg.hotkeyFullscreen || "F11", event.code, event.key)) {
+    event.preventDefault();
+    void toggleFullscreen();
+    return;
+  }
+
+  if (navOn) {
+    const navMap = [
+      [cfg.hotkeyNavHome || "1", "home"],
+      [cfg.hotkeyNavMedia || "2", "media"],
+      [cfg.hotkeyNavRadio || "3", "radio"],
+      [cfg.hotkeyNavJob || "4", "job"],
+      [cfg.hotkeyNavVehicle || "5", "fuel"],
+      [cfg.hotkeyNavStatus || "6", "status"],
+      [cfg.hotkeyNavSettings || "7", "settings"],
+    ];
+    for (const [spec, screen] of navMap) {
+      if (matchKey(spec, event.code, event.key)) {
         event.preventDefault();
-        showScreen("settings");
+        showScreen(/** @type {any} */ (screen));
+        return;
       }
-      break;
-    case "F10":
+    }
+  }
+
+  // Space remains in-window only (not a global media binding by default)
+  if (event.code === "Space") {
+    if (currentScreen === "media") {
       event.preventDefault();
-      toggleTheme();
-      break;
-    case "F11":
+      void toggleMediaPlay();
+    } else if (currentScreen === "radio" && radioApi) {
       event.preventDefault();
-      void toggleFullscreen();
-      break;
-    case "Space":
-      if (currentScreen === "media") {
-        event.preventDefault();
-        void toggleMediaPlay();
-      } else if (currentScreen === "radio" && radioApi) {
-        event.preventDefault();
-        void radioApi.togglePlay();
-      }
-      break;
-    case "MediaPlayPause":
-      event.preventDefault();
-      void togglePlay();
-      break;
-    case "MediaTrackNext":
-      event.preventDefault();
-      stepFromGlobal(1);
-      break;
-    case "MediaTrackPrevious":
-      event.preventDefault();
-      stepFromGlobal(-1);
-      break;
-    case "NumpadDecimal":
-    case "Delete":
-      // Numpad Del (and Delete when NumLock off) — cycle playlists
-      event.preventDefault();
-      cyclePlaylist();
-      break;
-    default:
-      break;
+      void radioApi.togglePlay();
+    }
   }
 }
 
@@ -1575,20 +1980,22 @@ async function boot() {
   await loadMediaBackend();
   await radioApi.loadStations();
 
-  // Theme from config (day/night; migrate old light/dark)
-  if (config.theme === "night" || config.theme === "dark") {
-    applyTheme("night");
-  } else if (config.theme === "day" || config.theme === "light") {
-    applyTheme("day");
-  }
+  // Day/night comes from localStorage (F10) via applyTheme(loadTheme()) at boot start.
+  // Do not re-apply config.theme here — legacy default "dark" forced night after Save/boot.
+
+  applyDisplayMode(config.displayMode || "tablet", config);
+  applyDayColorScheme(config.dayColorScheme || "blue");
 
   settingsApi = initSettings(
     invoke,
     () => config,
     (cfg) => {
       config = { ...config, ...cfg };
+      if (cfg?.dayColorScheme) applyDayColorScheme(cfg.dayColorScheme);
     },
     (t) => applyTheme(t === "night" || t === "dark" ? "night" : "day"),
+    (mode, cfg) => applyDisplayMode(mode, cfg),
+    () => showScreen("home"),
   );
   settingsApi.fillFromConfig(config);
 

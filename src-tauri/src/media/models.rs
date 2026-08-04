@@ -85,12 +85,50 @@ pub struct AppConfig {
     /// Global hotkey to cycle media playlists (e.g. "NumpadDecimal")
     #[serde(default = "default_global_playlist_hotkey")]
     pub global_playlist_hotkey: String,
+    #[serde(default = "default_hotkey_play")]
+    pub hotkey_play: String,
+    #[serde(default = "default_hotkey_next")]
+    pub hotkey_next: String,
+    #[serde(default = "default_hotkey_prev")]
+    pub hotkey_prev: String,
+    #[serde(default = "default_hotkey_theme")]
+    pub hotkey_theme: String,
+    #[serde(default = "default_hotkey_fullscreen")]
+    pub hotkey_fullscreen: String,
+    #[serde(default = "default_hotkey_nav_home")]
+    pub hotkey_nav_home: String,
+    #[serde(default = "default_hotkey_nav_media")]
+    pub hotkey_nav_media: String,
+    #[serde(default = "default_hotkey_nav_radio")]
+    pub hotkey_nav_radio: String,
+    #[serde(default = "default_hotkey_nav_job")]
+    pub hotkey_nav_job: String,
+    #[serde(default = "default_hotkey_nav_vehicle")]
+    pub hotkey_nav_vehicle: String,
+    #[serde(default = "default_hotkey_nav_status")]
+    pub hotkey_nav_status: String,
+    #[serde(default = "default_hotkey_nav_settings")]
+    pub hotkey_nav_settings: String,
+    /// When false, screen nav hotkeys (1–7 / rebinds) are disabled globally
+    #[serde(default = "default_true")]
+    pub nav_hotkeys_enabled: bool,
+    /// tablet (default cabin) | mini (960×540) | micro (900×360 scaled mini)
+    #[serde(default = "default_display_mode")]
+    pub display_mode: String,
+    /// Last tablet size before mini (restore on switch back)
+    #[serde(default = "default_window_width")]
+    pub tablet_window_width: f64,
+    #[serde(default = "default_window_height")]
+    pub tablet_window_height: f64,
     /// Path to ETS2/ATS live_streams.sii (absolute or relative to app root)
     #[serde(default = "default_radio_streams_path")]
     pub radio_streams_path: String,
     /// UI locale: en | ru | zh | es | tr (empty = detect on client)
     #[serde(default)]
     pub locale: String,
+    /// Day color scheme: blue | ice | emerald | burgundy | ember
+    #[serde(default = "default_day_color_scheme")]
+    pub day_color_scheme: String,
 }
 
 fn default_radio_streams_path() -> String {
@@ -131,11 +169,59 @@ fn default_global_playlist_hotkey() -> String {
     "NumpadDecimal".into()
 }
 
+fn default_hotkey_play() -> String {
+    "MediaPlayPause".into()
+}
+fn default_hotkey_next() -> String {
+    "MediaTrackNext".into()
+}
+fn default_hotkey_prev() -> String {
+    "MediaTrackPrevious".into()
+}
+fn default_hotkey_theme() -> String {
+    "F10".into()
+}
+fn default_hotkey_fullscreen() -> String {
+    "F11".into()
+}
+fn default_hotkey_nav_home() -> String {
+    "1".into()
+}
+fn default_hotkey_nav_media() -> String {
+    "2".into()
+}
+fn default_hotkey_nav_radio() -> String {
+    "3".into()
+}
+fn default_hotkey_nav_job() -> String {
+    "4".into()
+}
+fn default_hotkey_nav_vehicle() -> String {
+    "5".into()
+}
+fn default_hotkey_nav_status() -> String {
+    "6".into()
+}
+fn default_hotkey_nav_settings() -> String {
+    "7".into()
+}
+fn default_true() -> bool {
+    true
+}
+fn default_display_mode() -> String {
+    "tablet".into()
+}
+
+fn default_day_color_scheme() -> String {
+    "blue".into()
+}
+
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
             music_path: "music".into(),
-            theme: "dark".into(),
+            // UI default is day; "dark" was legacy alias for night and forced night on Save
+            theme: "day".into(),
             volume: 0.7,
             shuffle: false,
             repeat_mode: "off".into(),
@@ -153,15 +239,33 @@ impl Default for AppConfig {
             global_cycle_hotkey: default_global_cycle_hotkey(),
             global_off_hotkey: default_global_off_hotkey(),
             global_playlist_hotkey: default_global_playlist_hotkey(),
+            hotkey_play: default_hotkey_play(),
+            hotkey_next: default_hotkey_next(),
+            hotkey_prev: default_hotkey_prev(),
+            hotkey_theme: default_hotkey_theme(),
+            hotkey_fullscreen: default_hotkey_fullscreen(),
+            hotkey_nav_home: default_hotkey_nav_home(),
+            hotkey_nav_media: default_hotkey_nav_media(),
+            hotkey_nav_radio: default_hotkey_nav_radio(),
+            hotkey_nav_job: default_hotkey_nav_job(),
+            hotkey_nav_vehicle: default_hotkey_nav_vehicle(),
+            hotkey_nav_status: default_hotkey_nav_status(),
+            hotkey_nav_settings: default_hotkey_nav_settings(),
+            nav_hotkeys_enabled: true,
+            display_mode: default_display_mode(),
+            tablet_window_width: default_window_width(),
+            tablet_window_height: default_window_height(),
             radio_streams_path: default_radio_streams_path(),
             locale: String::new(),
+            day_color_scheme: default_day_color_scheme(),
         }
     }
 }
 
 /// Settings form payload (does not wipe player position fields).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+/// All fields optional — panel Save sends only its slice (partial update).
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct SettingsUpdate {
     pub music_path: Option<String>,
     pub radio_streams_path: Option<String>,
@@ -175,7 +279,24 @@ pub struct SettingsUpdate {
     pub global_cycle_hotkey: Option<String>,
     pub global_off_hotkey: Option<String>,
     pub global_playlist_hotkey: Option<String>,
+    pub hotkey_play: Option<String>,
+    pub hotkey_next: Option<String>,
+    pub hotkey_prev: Option<String>,
+    pub hotkey_theme: Option<String>,
+    pub hotkey_fullscreen: Option<String>,
+    pub hotkey_nav_home: Option<String>,
+    pub hotkey_nav_media: Option<String>,
+    pub hotkey_nav_radio: Option<String>,
+    pub hotkey_nav_job: Option<String>,
+    pub hotkey_nav_vehicle: Option<String>,
+    pub hotkey_nav_status: Option<String>,
+    pub hotkey_nav_settings: Option<String>,
+    pub nav_hotkeys_enabled: Option<bool>,
+    pub display_mode: Option<String>,
+    pub tablet_window_width: Option<f64>,
+    pub tablet_window_height: Option<f64>,
     pub locale: Option<String>,
+    pub day_color_scheme: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

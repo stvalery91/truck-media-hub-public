@@ -13,13 +13,16 @@
   display: none !important;
 }
 
-/* ——— IDLE ——— */
+/* ——— IDLE ———
+ * Aero colors use --idle-* vars (set per day scheme in themes.css).
+ * Fallbacks = original blue cabin look. Night overrides stay below.
+ */
 .screen--idle {
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #0a1428;
+  background: var(--idle-bg, #0a1428);
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -30,11 +33,14 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(160deg, #0c1a36 0%, #14305a 42%, #0a162c 100%);
+  background: var(
+    --idle-aero-bg,
+    linear-gradient(160deg, #0c1a36 0%, #14305a 42%, #0a162c 100%)
+  );
 }
 
 [data-theme="night"] .idle-aero {
-  /* almost black, cool gray-blue tint */
+  /* almost black, cool gray-blue tint — unchanged */
   background: linear-gradient(168deg, #020305 0%, #05080e 42%, #020306 100%);
 }
 
@@ -42,10 +48,10 @@
 .idle-aero__mesh {
   position: absolute;
   inset: -10%;
-  opacity: 0.22;
+  opacity: var(--idle-mesh-opacity, 0.22);
   background-image:
-    linear-gradient(rgba(180, 220, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(180, 220, 255, 0.07) 1px, transparent 1px);
+    linear-gradient(var(--idle-mesh-line, rgba(180, 220, 255, 0.07)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--idle-mesh-line, rgba(180, 220, 255, 0.07)) 1px, transparent 1px);
   background-size: 56px 56px;
   animation: idle-mesh 40s linear infinite;
 }
@@ -57,11 +63,11 @@
     115deg,
     transparent 30%,
     rgba(255, 255, 255, 0.07) 48%,
-    rgba(120, 190, 255, 0.12) 52%,
+    var(--idle-sheen, rgba(120, 190, 255, 0.12)) 52%,
     transparent 70%
   );
   animation: idle-sheen 14s ease-in-out infinite;
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--idle-blend, screen);
 }
 
 .idle-aero__layer {
@@ -69,7 +75,7 @@
   border-radius: 50%;
   filter: blur(40px);
   will-change: transform, opacity;
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--idle-blend, screen);
 }
 
 .idle-aero__layer--1 {
@@ -78,7 +84,11 @@
   left: -25%;
   top: -28%;
   opacity: 0.7;
-  background: radial-gradient(circle, rgba(90, 180, 255, 0.55), transparent 62%);
+  background: radial-gradient(
+    circle,
+    var(--idle-blob-1, rgba(90, 180, 255, 0.55)),
+    transparent 62%
+  );
   animation: idle-drift-a 16s ease-in-out infinite;
 }
 
@@ -88,7 +98,11 @@
   right: -22%;
   bottom: -24%;
   opacity: 0.65;
-  background: radial-gradient(circle, rgba(40, 110, 210, 0.5), transparent 64%);
+  background: radial-gradient(
+    circle,
+    var(--idle-blob-2, rgba(40, 110, 210, 0.5)),
+    transparent 64%
+  );
   animation: idle-drift-b 20s ease-in-out infinite;
 }
 
@@ -98,7 +112,11 @@
   left: 28%;
   top: 32%;
   opacity: 0.55;
-  background: radial-gradient(circle, rgba(140, 210, 255, 0.35), transparent 60%);
+  background: radial-gradient(
+    circle,
+    var(--idle-blob-3, rgba(140, 210, 255, 0.35)),
+    transparent 60%
+  );
   animation: idle-drift-c 12s ease-in-out infinite;
 }
 
@@ -108,7 +126,11 @@
   left: 55%;
   top: 8%;
   opacity: 0.4;
-  background: radial-gradient(circle, rgba(200, 230, 255, 0.35), transparent 58%);
+  background: radial-gradient(
+    circle,
+    var(--idle-blob-4, rgba(200, 230, 255, 0.35)),
+    transparent 58%
+  );
   animation: idle-drift-a 22s ease-in-out infinite reverse;
 }
 
@@ -124,8 +146,8 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(120, 190, 255, 0.55) 35%,
-    rgba(180, 220, 255, 0.35) 55%,
+    var(--idle-ribbon-a, rgba(120, 190, 255, 0.55)) 35%,
+    var(--idle-ribbon-b, rgba(180, 220, 255, 0.35)) 55%,
     transparent 100%
   );
   animation: idle-ribbon 18s ease-in-out infinite;
@@ -153,7 +175,7 @@
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(160, 210, 255, 0.45) 42%,
+    var(--idle-wave, rgba(160, 210, 255, 0.45)) 42%,
     transparent 100%
   );
   border-radius: 50%;
@@ -299,17 +321,20 @@
   min-width: 0;
   padding: clamp(36px, 6.5vmin, 83px) clamp(47px, 7.8vmin, 125px);
   border-radius: clamp(28px, 3.25vmin, 47px);
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(20, 50, 90, 0.28) 45%,
-    rgba(0, 0, 0, 0.22) 100%
+  background: var(
+    --idle-clock-wrap-bg,
+    linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(20, 50, 90, 0.28) 45%,
+      rgba(0, 0, 0, 0.22) 100%
+    )
   );
-  border: 1px solid rgba(200, 230, 255, 0.22);
+  border: 1px solid var(--idle-clock-border, rgba(200, 230, 255, 0.22));
   box-shadow:
     0 28px 80px rgba(0, 0, 0, 0.45),
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-    0 0 60px rgba(74, 163, 239, 0.12);
+    0 0 60px var(--idle-clock-glow, rgba(74, 163, 239, 0.12));
   backdrop-filter: blur(22px) saturate(1.25);
   overflow: hidden;
   z-index: 2;
@@ -329,9 +354,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
-  color: #f4f9ff;
+  color: var(--idle-clock-color, #f4f9ff);
   text-shadow:
-    0 0 48px rgba(100, 190, 255, 0.35),
+    0 0 48px var(--idle-clock-glow, rgba(100, 190, 255, 0.35)),
     0 4px 24px rgba(0, 0, 0, 0.35);
 }
 

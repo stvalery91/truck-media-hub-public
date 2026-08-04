@@ -22,6 +22,7 @@
   --accent: #4aa3ef;
   --accent-soft: #2d6fad;
   --accent-muted: rgba(74, 163, 239, 0.2);
+  --on-accent: #0a1628;
 
   --text-primary: #f4f8ff;
   --text-secondary: #c5d8f2;
@@ -44,6 +45,36 @@
   --gauge-track: rgba(160, 190, 230, 0.16);
   --gauge-fill: var(--accent);
   --focus-ring: rgba(74, 163, 239, 0.45);
+  /* chrome panels (nav / icon wells / chips) */
+  --nav-rail-bg: rgba(0, 0, 0, 0.28);
+  --icon-well-bg: rgba(255, 255, 255, 0.07);
+  --chip-bg: rgba(255, 255, 255, 0.06);
+  --drawer-tab-bg: rgba(0, 0, 0, 0.28);
+  --drawer-tab-bg-open: rgba(0, 0, 0, 0.22);
+  --drawer-body-bg: rgba(0, 0, 0, 0.2);
+  /* Idle aero (day default blue — matches original hardcodes) */
+  --idle-bg: #0a1428;
+  --idle-aero-bg: linear-gradient(160deg, #0c1a36 0%, #14305a 42%, #0a162c 100%);
+  --idle-mesh-line: rgba(180, 220, 255, 0.07);
+  --idle-mesh-opacity: 0.22;
+  --idle-sheen: rgba(120, 190, 255, 0.12);
+  --idle-blend: screen;
+  --idle-blob-1: rgba(90, 180, 255, 0.55);
+  --idle-blob-2: rgba(40, 110, 210, 0.5);
+  --idle-blob-3: rgba(140, 210, 255, 0.35);
+  --idle-blob-4: rgba(200, 230, 255, 0.35);
+  --idle-ribbon-a: rgba(120, 190, 255, 0.55);
+  --idle-ribbon-b: rgba(180, 220, 255, 0.35);
+  --idle-wave: rgba(160, 210, 255, 0.45);
+  --idle-clock-color: #f4f9ff;
+  --idle-clock-glow: rgba(100, 190, 255, 0.35);
+  --idle-clock-border: rgba(200, 230, 255, 0.22);
+  --idle-clock-wrap-bg: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(20, 50, 90, 0.28) 45%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
 
   /* Type scale (~2× cabin HMI) */
   --fs-base: 36px;
@@ -81,6 +112,7 @@
   --accent: #4aa3e8;
   --accent-soft: #2d6a9c;
   --accent-muted: rgba(74, 163, 232, 0.14);
+  --on-accent: #050608;
 
   --text-primary: #e6eaf0;
   --text-secondary: #9aa3b0;
@@ -97,4 +129,258 @@
   --gauge-track: rgba(255, 255, 255, 0.08);
   --gauge-fill: var(--accent);
   --focus-ring: rgba(74, 163, 232, 0.4);
+  --nav-rail-bg: rgba(0, 0, 0, 0.35);
+  --icon-well-bg: rgba(255, 255, 255, 0.07);
+  --chip-bg: rgba(255, 255, 255, 0.06);
+  --drawer-tab-bg: rgba(0, 0, 0, 0.32);
+  --drawer-tab-bg-open: rgba(0, 0, 0, 0.26);
+  --drawer-body-bg: rgba(0, 0, 0, 0.22);
+}
+
+/*
+ * Day color schemes — background + accent + text only (layout unchanged).
+ * Applied when data-theme="day" (or dark alias) + data-day-scheme.
+ * Night theme ignores data-day-scheme.
+ * Default blue = :root / [data-theme="day"] without scheme, or scheme="blue".
+ */
+
+/* 1) Ice — light blue cabin, dark navy text (near-invert of default) */
+[data-theme="day"][data-day-scheme="ice"],
+[data-theme="dark"][data-day-scheme="ice"] {
+  --bg-primary: #d8e6f6;
+  --bg-gradient: linear-gradient(
+    165deg,
+    #e8f2fb 0%,
+    #cfe0f4 42%,
+    #b8d2ee 100%
+  );
+  --bg-secondary: #c5daf0;
+  /* Surfaces / “gray” fields — lighter for readable dark text & icons */
+  --surface: #f2f7fc;
+  --surface-elevated: #fafcfe;
+  --surface-hover: #e0ecf8;
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--surface-hover);
+
+  --accent: #1a4a8c;
+  --accent-soft: #2a5fa0;
+  --accent-muted: rgba(26, 74, 140, 0.14);
+  --on-accent: #e8f1fa;
+
+  --text-primary: #0a1e3d;
+  --text-secondary: #163456;
+  --text-muted: #2c4a6e;
+  --text-disabled: #5a7694;
+
+  --border: rgba(20, 50, 90, 0.16);
+  --shadow: 0 12px 32px rgba(30, 60, 100, 0.14);
+  --status-bar-bg: rgba(236, 244, 252, 0.94);
+  --gauge-track: rgba(26, 74, 140, 0.12);
+  --gauge-fill: var(--accent);
+  --focus-ring: rgba(26, 74, 140, 0.4);
+  /* Left rail, drawers, icon wells: light glass, not dark wash */
+  --nav-rail-bg: rgba(255, 255, 255, 0.62);
+  --icon-well-bg: rgba(26, 74, 140, 0.1);
+  --chip-bg: rgba(255, 255, 255, 0.72);
+  --drawer-tab-bg: rgba(255, 255, 255, 0.72);
+  --drawer-tab-bg-open: rgba(255, 255, 255, 0.88);
+  --drawer-body-bg: rgba(248, 252, 255, 0.9);
+  /* Idle aero — light sky glass */
+  --idle-bg: #c8dcf2;
+  --idle-aero-bg: linear-gradient(160deg, #dceaf8 0%, #b8d4f0 45%, #a0c4e8 100%);
+  --idle-mesh-line: rgba(26, 74, 140, 0.1);
+  --idle-mesh-opacity: 0.35;
+  --idle-sheen: rgba(80, 140, 210, 0.14);
+  --idle-blend: multiply;
+  --idle-blob-1: rgba(100, 160, 230, 0.4);
+  --idle-blob-2: rgba(60, 120, 200, 0.32);
+  --idle-blob-3: rgba(140, 190, 240, 0.28);
+  --idle-blob-4: rgba(180, 210, 245, 0.25);
+  --idle-ribbon-a: rgba(70, 130, 200, 0.35);
+  --idle-ribbon-b: rgba(120, 170, 230, 0.25);
+  --idle-wave: rgba(90, 150, 220, 0.3);
+  --idle-clock-color: #0a1e3d;
+  --idle-clock-glow: rgba(40, 100, 180, 0.22);
+  --idle-clock-border: rgba(40, 90, 160, 0.22);
+  --idle-clock-wrap-bg: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(180, 210, 240, 0.45) 45%,
+    rgba(140, 180, 220, 0.35) 100%
+  );
+}
+
+/* 2) Emerald — dark emerald surfaces, lime accent */
+[data-theme="day"][data-day-scheme="emerald"],
+[data-theme="dark"][data-day-scheme="emerald"] {
+  --bg-primary: #061612;
+  --bg-gradient: linear-gradient(
+    165deg,
+    #071a14 0%,
+    #0a241c 40%,
+    #061410 100%
+  );
+  --bg-secondary: #0c221a;
+  --surface: #0f2e24;
+  --surface-elevated: #143a2e;
+  --surface-hover: #1a4838;
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--surface-hover);
+
+  --accent: #a8e06c;
+  --accent-soft: #6aad3a;
+  --accent-muted: rgba(168, 224, 108, 0.16);
+  --on-accent: #061612;
+
+  --text-primary: #e8f5e0;
+  --text-secondary: #b0d4b8;
+  --text-muted: #7aa888;
+  --text-disabled: #4a6a55;
+
+  --border: rgba(120, 180, 140, 0.14);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --status-bar-bg: rgba(6, 20, 16, 0.9);
+  --gauge-track: rgba(168, 224, 108, 0.12);
+  --gauge-fill: var(--accent);
+  --focus-ring: rgba(168, 224, 108, 0.4);
+  /* Idle aero — forest / lime glow */
+  --idle-bg: #061612;
+  --idle-aero-bg: linear-gradient(160deg, #071a14 0%, #0e2a20 42%, #061410 100%);
+  --idle-mesh-line: rgba(168, 224, 108, 0.08);
+  --idle-mesh-opacity: 0.2;
+  --idle-sheen: rgba(168, 224, 108, 0.12);
+  --idle-blend: screen;
+  --idle-blob-1: rgba(80, 180, 100, 0.4);
+  --idle-blob-2: rgba(30, 100, 70, 0.45);
+  --idle-blob-3: rgba(140, 220, 100, 0.28);
+  --idle-blob-4: rgba(180, 240, 140, 0.22);
+  --idle-ribbon-a: rgba(100, 200, 80, 0.4);
+  --idle-ribbon-b: rgba(160, 230, 120, 0.25);
+  --idle-wave: rgba(120, 210, 90, 0.32);
+  --idle-clock-color: #e8f5e0;
+  --idle-clock-glow: rgba(168, 224, 108, 0.28);
+  --idle-clock-border: rgba(160, 220, 120, 0.22);
+  --idle-clock-wrap-bg: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(20, 60, 40, 0.35) 45%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+/* 3) Burgundy — same structure as default blue, red/wine palette */
+[data-theme="day"][data-day-scheme="burgundy"],
+[data-theme="dark"][data-day-scheme="burgundy"] {
+  --bg-primary: #1a0a10;
+  --bg-gradient: linear-gradient(
+    165deg,
+    #1c0c12 0%,
+    #2a1018 36%,
+    #180810 70%,
+    #12060c 100%
+  );
+  --bg-secondary: #241018;
+  --surface: #321820;
+  --surface-elevated: #3e1e28;
+  --surface-hover: #4a2832;
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--surface-hover);
+
+  --accent: #e07088;
+  --accent-soft: #a84860;
+  --accent-muted: rgba(224, 112, 136, 0.18);
+  --on-accent: #1a0a10;
+
+  --text-primary: #f8ecee;
+  --text-secondary: #d4b0b8;
+  --text-muted: #a08088;
+  --text-disabled: #6a5058;
+
+  --border: rgba(200, 140, 150, 0.14);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --status-bar-bg: rgba(18, 8, 12, 0.9);
+  --gauge-track: rgba(224, 112, 136, 0.14);
+  --gauge-fill: var(--accent);
+  --focus-ring: rgba(224, 112, 136, 0.4);
+  /* Idle aero — wine / rose glow */
+  --idle-bg: #16080e;
+  --idle-aero-bg: linear-gradient(160deg, #1c0c12 0%, #2e121c 42%, #14080c 100%);
+  --idle-mesh-line: rgba(224, 112, 136, 0.08);
+  --idle-mesh-opacity: 0.2;
+  --idle-sheen: rgba(224, 140, 160, 0.12);
+  --idle-blend: screen;
+  --idle-blob-1: rgba(200, 80, 110, 0.42);
+  --idle-blob-2: rgba(120, 40, 60, 0.48);
+  --idle-blob-3: rgba(230, 140, 160, 0.28);
+  --idle-blob-4: rgba(255, 180, 200, 0.2);
+  --idle-ribbon-a: rgba(210, 90, 120, 0.42);
+  --idle-ribbon-b: rgba(230, 150, 170, 0.28);
+  --idle-wave: rgba(200, 100, 130, 0.32);
+  --idle-clock-color: #f8ecee;
+  --idle-clock-glow: rgba(224, 112, 136, 0.3);
+  --idle-clock-border: rgba(230, 160, 180, 0.22);
+  --idle-clock-wrap-bg: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(60, 20, 30, 0.35) 45%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+}
+
+/* 4) Ember — dark orange / copper cabin */
+[data-theme="day"][data-day-scheme="ember"],
+[data-theme="dark"][data-day-scheme="ember"] {
+  --bg-primary: #140c06;
+  --bg-gradient: linear-gradient(
+    165deg,
+    #18100a 0%,
+    #24180e 40%,
+    #120a06 100%
+  );
+  --bg-secondary: #1e140c;
+  --surface: #2a1c10;
+  --surface-elevated: #362416;
+  --surface-hover: #42301c;
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--surface-hover);
+
+  --accent: #e8a050;
+  --accent-soft: #b07030;
+  --accent-muted: rgba(232, 160, 80, 0.16);
+  --on-accent: #140c06;
+
+  --text-primary: #f8f0e4;
+  --text-secondary: #d4c0a8;
+  --text-muted: #a08870;
+  --text-disabled: #685848;
+
+  --border: rgba(200, 150, 100, 0.14);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --status-bar-bg: rgba(16, 10, 6, 0.9);
+  --gauge-track: rgba(232, 160, 80, 0.12);
+  --gauge-fill: var(--accent);
+  --focus-ring: rgba(232, 160, 80, 0.4);
+  /* Idle aero — copper / ember glow */
+  --idle-bg: #120a06;
+  --idle-aero-bg: linear-gradient(160deg, #18100a 0%, #2a1a0e 42%, #100806 100%);
+  --idle-mesh-line: rgba(232, 160, 80, 0.08);
+  --idle-mesh-opacity: 0.2;
+  --idle-sheen: rgba(232, 180, 100, 0.12);
+  --idle-blend: screen;
+  --idle-blob-1: rgba(220, 140, 60, 0.42);
+  --idle-blob-2: rgba(140, 70, 20, 0.48);
+  --idle-blob-3: rgba(240, 180, 90, 0.28);
+  --idle-blob-4: rgba(255, 210, 140, 0.2);
+  --idle-ribbon-a: rgba(230, 140, 50, 0.42);
+  --idle-ribbon-b: rgba(240, 180, 100, 0.28);
+  --idle-wave: rgba(220, 130, 50, 0.32);
+  --idle-clock-color: #f8f0e4;
+  --idle-clock-glow: rgba(232, 160, 80, 0.3);
+  --idle-clock-border: rgba(230, 180, 120, 0.22);
+  --idle-clock-wrap-bg: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(60, 35, 12, 0.35) 45%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
 }

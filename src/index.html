@@ -9,9 +9,11 @@
     <link rel="stylesheet" href="styles/media.css" />
     <link rel="stylesheet" href="styles/radio.css" />
     <link rel="stylesheet" href="styles/idle-off.css" />
+    <link rel="stylesheet" href="styles/mini.css" />
+    <link rel="stylesheet" href="styles/micro.css" />
   </head>
   <body>
-    <div id="app">
+    <div id="app" data-display-mode="tablet">
       <!-- Left rail (unchanged items — Idle/Off are NOT menu entries) -->
       <nav class="nav-rail" aria-label="Разделы">
         <div class="nav-rail__brand">TMH</div>
@@ -68,11 +70,10 @@
         </button>
       </nav>
 
-      <!-- Top bar -->
+      <!-- Top bar: title | meta | clock (clock always rightmost) -->
       <header class="top-bar" role="banner">
         <div class="top-bar__title" id="screen-title">Home</div>
         <div class="top-bar__right">
-          <span id="game-time" class="top-bar__time" title="Игровое время">--:--</span>
           <span
             id="signal-bars"
             class="signal-bars"
@@ -92,6 +93,7 @@
             <span id="connection-label">offline</span>
           </span>
         </div>
+        <span id="game-time" class="top-bar__time" title="Игровое время">--:--</span>
       </header>
 
       <!-- Screens -->
@@ -206,7 +208,7 @@
                 </button>
                 <div class="mm__drawer-body">
                   <div class="mm__list-head">
-                    <p class="mm__section-label">Tracks</p>
+                    <p class="mm__section-label" id="mm-list-section-label">Tracks</p>
                   </div>
                   <div id="track-list" class="mm__tracklist" role="list"></div>
                 </div>
@@ -421,230 +423,207 @@
           </div>
         </section>
 
-        <!-- SETTINGS (not in global cycle) -->
+        <!-- SETTINGS (not in global cycle) — H3 master-detail -->
         <section id="screen-settings" class="screen screen--settings" data-screen="settings" hidden>
-          <h2 class="screen__heading" data-i18n="settings.heading">Settings</h2>
-          <div class="settings-grid">
-            <label class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.locale">Language</span>
-              <select id="set-locale" class="settings-input settings-input--narrow">
-                <option value="en">English</option>
-                <option value="ru">Русский</option>
-                <option value="zh">中文</option>
-                <option value="es">Español</option>
-                <option value="tr">Türkçe</option>
-              </select>
-              <span class="settings-field__hint" data-i18n="settings.localeHint">UI language. Default follows system if available, else English.</span>
-            </label>
-            <label class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.musicPath">Music folder</span>
-              <div class="settings-field__row">
-                <input id="set-music-path" class="settings-input" type="text" spellcheck="false" />
-                <button type="button" id="set-pick-music" class="btn btn--soft" data-i18n="settings.browse">Browse…</button>
-                <button type="button" id="set-scan-music" class="btn btn--soft" data-i18n="settings.scan">Scan</button>
-              </div>
-            </label>
-            <label class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.radioPath">Radio · live_streams.sii</span>
-              <div class="settings-field__row">
-                <input id="set-radio-path" class="settings-input" type="text" spellcheck="false" placeholder="live_streams.sii" />
-                <button type="button" id="set-pick-radio" class="btn btn--soft" data-i18n="settings.browse">Browse…</button>
-                <button type="button" id="set-load-radio" class="btn btn--soft" data-i18n="settings.load">Load</button>
-              </div>
-            </label>
-            <label class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.funbit">Funbit URL</span>
-              <input id="set-funbit-url" class="settings-input" type="text" spellcheck="false" />
-            </label>
-            <label class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.poll">Telemetry interval (ms)</span>
-              <input id="set-poll-ms" class="settings-input settings-input--narrow" type="number" min="100" max="5000" step="50" />
-            </label>
-            <label class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.telSource">Telemetry source</span>
-              <select id="set-tel-source" class="settings-input">
-                <option value="auto" data-i18n="settings.telAuto">auto — SHM, then Funbit</option>
-                <option value="shm" data-i18n="settings.telShm">shm — Shared Memory</option>
-                <option value="funbit" data-i18n="settings.telFunbit">funbit — HTTP</option>
-              </select>
-            </label>
-            <div class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.hotkeyCycle">Global screen-cycle key</span>
-              <div class="settings-field__row">
-                <input id="set-cycle-hotkey" class="settings-input settings-input--hotkey" type="text" readonly spellcheck="false" placeholder="Numpad0" />
-                <button type="button" id="set-cycle-hotkey-btn" class="btn btn--soft" data-hotkey-kind="cycle" data-i18n="settings.change">Change…</button>
-              </div>
-              <span class="settings-field__hint" data-i18n="settings.hotkeyCycleHint">Short press — cycle · hold ≥0.7s — Status</span>
-            </div>
-            <div class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.hotkeyOff">Global power-off key (OFF)</span>
-              <div class="settings-field__row">
-                <input id="set-off-hotkey" class="settings-input settings-input--hotkey" type="text" readonly spellcheck="false" placeholder="NumpadEnter" />
-                <button type="button" id="set-off-hotkey-btn" class="btn btn--soft" data-hotkey-kind="off" data-i18n="settings.change">Change…</button>
-              </div>
-              <span class="settings-field__hint" data-i18n="settings.hotkeyOffHint">Black screen / wake · default Numpad Enter</span>
-            </div>
-            <div class="settings-field">
-              <span class="settings-field__label" data-i18n="settings.hotkeyPlaylist">Global playlist-cycle key</span>
-              <div class="settings-field__row">
-                <input id="set-playlist-hotkey" class="settings-input settings-input--hotkey" type="text" readonly spellcheck="false" placeholder="NumpadDecimal" />
-                <button type="button" id="set-playlist-hotkey-btn" class="btn btn--soft" data-hotkey-kind="playlist" data-i18n="settings.change">Change…</button>
-              </div>
-              <span class="settings-field__hint" data-i18n="settings.hotkeyPlaylistHint">Media: next playlist · default Numpad Del</span>
-            </div>
-            <label class="settings-field settings-field--check">
-              <input id="set-frameless" type="checkbox" />
-              <span data-i18n="settings.frameless">Frameless — no window frame (Prism)</span>
-            </label>
-            <div class="settings-field settings-field--row2">
-              <label>
-                <span class="settings-field__label" data-i18n="settings.width">Width</span>
-                <input id="set-win-w" class="settings-input" type="number" min="800" max="7680" />
+          <header class="settings-top">
+            <h2 class="screen__heading" data-i18n="settings.heading">Settings</h2>
+            <div class="settings-top__actions">
+              <label class="settings-top__locale">
+                <span class="settings-field__label" data-i18n="settings.locale">Language</span>
+                <select id="set-locale" class="settings-input settings-input--narrow">
+                  <option value="en">English</option>
+                  <option value="ru">Русский</option>
+                  <option value="zh">中文</option>
+                  <option value="es">Español</option>
+                  <option value="tr">Türkçe</option>
+                </select>
               </label>
-              <label>
-                <span class="settings-field__label" data-i18n="settings.height">Height</span>
-                <input id="set-win-h" class="settings-input" type="number" min="600" max="4320" />
-              </label>
+              <!-- Settings is NOT in screen cycle; globals muted here — explicit exit required (esp. mini: no left rail) -->
+              <button type="button" id="set-exit" class="btn btn--soft btn--primary-text settings-exit" data-i18n="settings.exit">
+                Exit to Home
+              </button>
             </div>
-            <div class="settings-actions">
-              <button type="button" id="set-save" class="btn btn--soft btn--primary-text" data-i18n="settings.save">Save</button>
-              <button type="button" id="set-refresh-tel" class="btn btn--soft" data-i18n="settings.refreshTel">Refresh telemetry</button>
-              <button type="button" id="set-reset-window" class="btn btn--soft" data-i18n="settings.resetWindow">Reset window</button>
-              <span id="set-status" class="settings-status"></span>
+          </header>
+          <div class="settings-shell">
+            <nav class="settings-nav" aria-label="Settings sections">
+              <button type="button" class="settings-nav__item is-active" data-settings-panel="control" data-i18n="settings.nav.control">Control</button>
+              <button type="button" class="settings-nav__item" data-settings-panel="display" data-i18n="settings.nav.display">Display</button>
+              <button type="button" class="settings-nav__item" data-settings-panel="files" data-i18n="settings.nav.files">Files</button>
+              <button type="button" class="settings-nav__item" data-settings-panel="help" data-i18n="settings.nav.help">Help</button>
+              <button type="button" class="settings-nav__item" data-settings-panel="about" data-i18n="settings.nav.about">About</button>
+            </nav>
+            <div class="settings-panels">
+              <div class="settings-panel is-active" data-panel="control" id="settings-panel-control">
+                <h3 class="settings-panel__title" data-i18n="settings.section.control">Control</h3>
+                <p class="settings-panel__sub" data-i18n="settings.section.controlHint">Hotkeys and telemetry servers</p>
+                <label class="settings-field settings-field--check">
+                  <input id="set-nav-hotkeys" type="checkbox" checked />
+                  <span data-i18n="settings.navHotkeysEnabled">Enable screen keys 1–7 (global)</span>
+                </label>
+                <div class="settings-hotkeys" id="settings-hotkeys">
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.cycle">Screen cycle</span><div class="settings-field__row"><input id="set-cycle-hotkey" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="cycle" data-i18n="settings.change">Change…</button></div><span class="settings-field__hint" data-i18n="settings.hotkeyCycleHint">Short — cycle · hold ≥0.7s — Status</span></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.off">OFF / wake</span><div class="settings-field__row"><input id="set-off-hotkey" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="off" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.playlist">Playlist cycle</span><div class="settings-field__row"><input id="set-playlist-hotkey" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="playlist" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.play">Play / Pause</span><div class="settings-field__row"><input id="set-hk-play" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="play" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.next">Next track</span><div class="settings-field__row"><input id="set-hk-next" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="next" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.prev">Previous track</span><div class="settings-field__row"><input id="set-hk-prev" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="prev" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.theme">Theme Day/Night</span><div class="settings-field__row"><input id="set-hk-theme" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="theme" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.fullscreen">Fullscreen</span><div class="settings-field__row"><input id="set-hk-fullscreen" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="fullscreen" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.navHome">Screen · Home</span><div class="settings-field__row"><input id="set-hk-nav-home" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="navHome" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.navMedia">Screen · Media</span><div class="settings-field__row"><input id="set-hk-nav-media" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="navMedia" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.navRadio">Screen · Radio</span><div class="settings-field__row"><input id="set-hk-nav-radio" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="navRadio" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.navJob">Screen · Job</span><div class="settings-field__row"><input id="set-hk-nav-job" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="navJob" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.navVehicle">Screen · Vehicle</span><div class="settings-field__row"><input id="set-hk-nav-vehicle" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="navVehicle" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.navStatus">Screen · Status</span><div class="settings-field__row"><input id="set-hk-nav-status" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="navStatus" data-i18n="settings.change">Change…</button></div></div>
+                  <div class="settings-field"><span class="settings-field__label" data-i18n="settings.hk.navSettings">Screen · Settings</span><div class="settings-field__row"><input id="set-hk-nav-settings" class="settings-input settings-input--hotkey" type="text" readonly /><button type="button" class="btn btn--soft" data-hotkey-kind="navSettings" data-i18n="settings.change">Change…</button></div></div>
+                </div>
+                <h4 class="settings-help__sub" data-i18n="settings.section.servers">Telemetry servers</h4>
+                <label class="settings-field"><span class="settings-field__label" data-i18n="settings.funbit">Funbit URL</span><input id="set-funbit-url" class="settings-input" type="text" spellcheck="false" /></label>
+                <label class="settings-field"><span class="settings-field__label" data-i18n="settings.poll">Telemetry interval (ms)</span><input id="set-poll-ms" class="settings-input settings-input--narrow" type="number" min="100" max="5000" step="50" /></label>
+                <label class="settings-field"><span class="settings-field__label" data-i18n="settings.telSource">Telemetry source</span>
+                  <select id="set-tel-source" class="settings-input">
+                    <option value="auto" data-i18n="settings.telAuto">auto — SHM, then Funbit</option>
+                    <option value="shm" data-i18n="settings.telShm">shm — Shared Memory</option>
+                    <option value="funbit" data-i18n="settings.telFunbit">funbit — HTTP</option>
+                  </select>
+                </label>
+                <div class="settings-actions">
+                  <button type="button" id="set-save" class="btn btn--soft btn--primary-text" data-i18n="settings.save">Save</button>
+                  <button type="button" id="set-reset-hotkeys" class="btn btn--soft" data-i18n="settings.resetHotkeys">Restore default keys</button>
+                  <button type="button" id="set-refresh-tel" class="btn btn--soft" data-i18n="settings.refreshTel">Refresh telemetry</button>
+                  <span id="set-status" class="settings-status"></span>
+                </div>
+              </div>
+              <div class="settings-panel" data-panel="display" id="settings-panel-display" hidden>
+                <h3 class="settings-panel__title" data-i18n="settings.section.display">Display</h3>
+                <p class="settings-panel__sub" data-i18n="settings.section.displayHint">Window size and display mode</p>
+                <label class="settings-field">
+                  <span class="settings-field__label" data-i18n="settings.displayMode">Display mode</span>
+                  <select id="set-display-mode" class="settings-input">
+                    <option value="tablet" data-i18n="settings.modeTablet">Tablet</option>
+                    <option value="mini" data-i18n="settings.modeMini">Mini-screen</option>
+                    <option value="micro" data-i18n="settings.modeMicro">Micro-screen</option>
+                  </select>
+                  <span class="settings-field__hint" data-i18n="settings.displayModeHint">Tablet · Mini 960×540 · Micro: free window resize to match in-game GPS</span>
+                </label>
+                <label class="settings-field">
+                  <span class="settings-field__label" data-i18n="settings.dayScheme">Day color scheme</span>
+                  <div class="settings-field__row">
+                    <select id="set-day-scheme" class="settings-input">
+                      <option value="blue" data-i18n="settings.scheme.blue">Blue (default)</option>
+                      <option value="ice" data-i18n="settings.scheme.ice">Ice blue</option>
+                      <option value="emerald" data-i18n="settings.scheme.emerald">Emerald</option>
+                      <option value="burgundy" data-i18n="settings.scheme.burgundy">Burgundy</option>
+                      <option value="ember" data-i18n="settings.scheme.ember">Ember orange</option>
+                    </select>
+                    <button type="button" id="set-day-scheme-reset" class="btn btn--soft" data-i18n="settings.schemeReset">Default scheme</button>
+                  </div>
+                  <span class="settings-field__hint" data-i18n="settings.daySchemeHint">Background and button accents for Day theme only. Night is unchanged.</span>
+                </label>
+                <label class="settings-field settings-field--check">
+                  <input id="set-frameless" type="checkbox" />
+                  <span data-i18n="settings.frameless">Frameless — no window frame (Prism)</span>
+                </label>
+                <div class="settings-field settings-field--row2">
+                  <label><span class="settings-field__label" data-i18n="settings.width">Width</span><input id="set-win-w" class="settings-input" type="number" min="640" max="7680" /></label>
+                  <label><span class="settings-field__label" data-i18n="settings.height">Height</span><input id="set-win-h" class="settings-input" type="number" min="480" max="4320" /></label>
+                </div>
+                <div class="settings-actions">
+                  <button type="button" id="set-save-display" class="btn btn--soft btn--primary-text" data-i18n="settings.save">Save</button>
+                  <button type="button" id="set-reset-window" class="btn btn--soft" data-i18n="settings.resetWindow">Reset window</button>
+                </div>
+              </div>
+              <div class="settings-panel" data-panel="files" id="settings-panel-files" hidden>
+                <h3 class="settings-panel__title" data-i18n="settings.section.files">Files</h3>
+                <p class="settings-panel__sub" data-i18n="settings.section.filesHint">Music library and radio streams</p>
+                <label class="settings-field">
+                  <span class="settings-field__label" data-i18n="settings.musicPath">Music folder</span>
+                  <div class="settings-field__row">
+                    <input id="set-music-path" class="settings-input" type="text" spellcheck="false" />
+                    <button type="button" id="set-pick-music" class="btn btn--soft" data-i18n="settings.browse">Browse…</button>
+                    <button type="button" id="set-scan-music" class="btn btn--soft" data-i18n="settings.scan">Scan</button>
+                  </div>
+                </label>
+                <label class="settings-field">
+                  <span class="settings-field__label" data-i18n="settings.radioPath">Radio · live_streams.sii</span>
+                  <div class="settings-field__row">
+                    <input id="set-radio-path" class="settings-input" type="text" spellcheck="false" placeholder="live_streams.sii" />
+                    <button type="button" id="set-pick-radio" class="btn btn--soft" data-i18n="settings.browse">Browse…</button>
+                    <button type="button" id="set-load-radio" class="btn btn--soft" data-i18n="settings.load">Load</button>
+                  </div>
+                </label>
+                <div class="settings-actions">
+                  <button type="button" id="set-save-files" class="btn btn--soft btn--primary-text" data-i18n="settings.save">Save</button>
+                </div>
+              </div>
+              <div class="settings-panel" data-panel="help" id="settings-panel-help" hidden>
+                <aside class="settings-help" aria-labelledby="help-title">
+                  <h3 id="help-title" class="settings-help__title" data-i18n="settings.helpTitle">Reference</h3>
+                  <h4 class="settings-help__sub" data-i18n="settings.helpEssence">Overview</h4>
+                  <p class="settings-help__text" data-i18n="settings.helpEssenceText">Truck Media Hub is a cabin HMI app for ETS2/ATS.</p>
+                  <h4 class="settings-help__sub" data-i18n="settings.helpDeps">Dependencies</h4>
+                  <ul class="settings-help__list">
+                    <li data-i18n="settings.helpDep1">Windows — global hotkeys</li>
+                    <li data-i18n="settings.helpDep2">ETS2 or ATS — for live telemetry</li>
+                    <li data-i18n="settings.helpDep3" data-i18n-html="1">Telemetry: Funbit and/or scs-sdk-plugin</li>
+                    <li data-i18n="settings.helpDep4">Music — folder with tracks</li>
+                    <li data-i18n="settings.helpDep5">Radio — live_streams.sii</li>
+                    <li data-i18n="settings.helpDep6" data-i18n-html="1">PrismTextureStreamer (optional)</li>
+                  </ul>
+                  <h4 class="settings-help__sub" data-i18n="settings.helpLinks">Project links</h4>
+                  <ul class="settings-help__list">
+                    <li data-i18n="settings.helpLinkFunbit" data-i18n-html="1">Funbit</li>
+                    <li data-i18n="settings.helpLinkShm" data-i18n-html="1">SCS SDK plugin</li>
+                    <li data-i18n="settings.helpLinkPrism" data-i18n-html="1">Prism</li>
+                  </ul>
+                  <h4 class="settings-help__sub" data-i18n="settings.helpDefender">Windows Defender</h4>
+                  <p class="settings-help__text" data-i18n="settings.helpDefenderText">The file may be flagged by Windows Defender (false positive).</p>
+                  <h4 class="settings-help__sub" data-i18n="settings.helpUsage">How to use</h4>
+                  <ol class="settings-help__list settings-help__list--ordered">
+                    <li data-i18n="settings.helpUse1">Start the game and telemetry.</li>
+                    <li data-i18n="settings.helpUse2">Set paths and hotkeys in Settings.</li>
+                    <li data-i18n="settings.helpUse3">Scan music and Load radio, then Save.</li>
+                    <li data-i18n="settings.helpUse4">Rebind keys under Control; globals muted in Settings.</li>
+                    <li data-i18n="settings.helpUse5">Media and Radio share one audio output.</li>
+                    <li data-i18n="settings.helpUse6">Idle and OFF are in the cycle / power key.</li>
+                  </ol>
+                  <h4 class="settings-help__sub" data-i18n="settings.helpKeys">Keys (defaults)</h4>
+                  <ul class="settings-help__list">
+                    <li><strong id="help-cycle-key">Numpad0</strong> <span data-i18n="settings.helpKeyCycle">— cycle screens</span></li>
+                    <li data-i18n="settings.helpKeyDigits">1–7 screens · rebindable · can disable</li>
+                    <li><strong id="help-off-key">NumpadEnter</strong> <span data-i18n="settings.helpKeyOff">— OFF / wake</span></li>
+                    <li><strong id="help-playlist-key">NumpadDecimal</strong> <span data-i18n="settings.helpKeyPlaylist">— playlist</span></li>
+                    <li data-i18n="settings.helpKeyMedia">Media play/next/prev — rebindable</li>
+                    <li data-i18n="settings.helpKeyF">Theme / fullscreen — rebindable</li>
+                  </ul>
+                </aside>
+              </div>
+              <div class="settings-panel" data-panel="about" id="settings-panel-about" hidden>
+                <aside class="settings-about" aria-labelledby="about-title">
+                  <h3 id="about-title" class="settings-help__title" data-i18n="settings.aboutTitle">About</h3>
+                  <dl class="settings-about__dl">
+                    <div class="settings-about__row"><dt data-i18n="settings.aboutName">Name</dt><dd id="app-name">Truck Media Hub</dd></div>
+                    <div class="settings-about__row"><dt data-i18n="settings.aboutVersion">Version</dt><dd><span id="app-version">1.1.0</span> · <span id="app-phase">release</span></dd></div>
+                    <div class="settings-about__row"><dt data-i18n="settings.aboutAuthor">Author</dt><dd id="app-author">Валерий 10AVOID</dd></div>
+                    <div class="settings-about__row"><dt data-i18n="settings.aboutAuthorPage">Author page</dt><dd><a id="app-author-url" class="settings-about__link" href="https://goga.zone/u/10avoid" target="_blank" rel="noopener noreferrer">https://goga.zone/u/10avoid</a></dd></div>
+                    <div class="settings-about__row"><dt data-i18n="settings.aboutAgent">Implementation agent</dt><dd id="app-agent">Grok (xAI)</dd></div>
+                    <div class="settings-about__row"><dt data-i18n="settings.aboutPlatform">Platform</dt><dd id="app-platform" class="settings-about__platform" data-i18n="settings.aboutPlatformText">Tauri 2</dd></div>
+                    <div class="settings-about__row"><dt data-i18n="settings.aboutData">Data folder</dt><dd id="app-root" class="settings-about__mono">—</dd></div>
+                  </dl>
+                  <p id="app-phase-legacy" class="settings-about__line" hidden></p>
+                </aside>
+                <aside class="settings-rights" aria-labelledby="rights-title">
+                  <h3 id="rights-title" class="settings-help__title" data-i18n="settings.rightsTitle">Rights & usage</h3>
+                  <p class="settings-help__text" data-i18n="settings.rightsIntro">Demo tracks created with Suno.</p>
+                  <h4 class="settings-help__sub" data-i18n="settings.rightsPersonal">Personal & non-commercial</h4>
+                  <p class="settings-help__text" data-i18n="settings.rightsPersonalText">Attribution required.</p>
+                  <h4 class="settings-help__sub" data-i18n="settings.rightsCommercial">Commercial use</h4>
+                  <p class="settings-help__text" data-i18n="settings.rightsCommercialText">Written permission required.</p>
+                  <p class="settings-help__text settings-rights__thanks" data-i18n="settings.rightsThanks">Thank you for understanding.</p>
+                  <p class="settings-field__hint" data-i18n="settings.rightsFull">Full text: MUSIC_RIGHTS.md. Code is MIT.</p>
+                </aside>
+              </div>
             </div>
-
-            <aside class="settings-help" aria-labelledby="help-title">
-              <h3 id="help-title" class="settings-help__title" data-i18n="settings.helpTitle">Reference</h3>
-
-              <h4 class="settings-help__sub" data-i18n="settings.helpEssence">Overview</h4>
-              <p class="settings-help__text" data-i18n="settings.helpEssenceText">
-                Truck Media Hub is a cabin HMI app for ETS2/ATS.
-              </p>
-
-              <h4 class="settings-help__sub" data-i18n="settings.helpDeps">Dependencies</h4>
-              <ul class="settings-help__list">
-                <li data-i18n="settings.helpDep1">Windows — global hotkeys (low-level keyboard hook)</li>
-                <li data-i18n="settings.helpDep2">ETS2 or ATS — for live telemetry (UI works without the game)</li>
-                <li data-i18n="settings.helpDep3" data-i18n-html="1">Telemetry (one of): Funbit and/or scs-sdk-plugin</li>
-                <li data-i18n="settings.helpDep4">Music — folder with tracks (subfolders = playlists), scan in Settings</li>
-                <li data-i18n="settings.helpDep5">Radio — live_streams.sii file (ETS2 format: URL|Name|Genre|…)</li>
-                <li data-i18n="settings.helpDep6" data-i18n-html="1">In-cabin screen (optional): PrismTextureStreamer</li>
-              </ul>
-
-              <h4 class="settings-help__sub" data-i18n="settings.helpLinks">Project links</h4>
-              <ul class="settings-help__list">
-                <li data-i18n="settings.helpLinkFunbit" data-i18n-html="1">Funbit telemetry: github.com/Funbit/ets2-telemetry-server</li>
-                <li data-i18n="settings.helpLinkShm" data-i18n-html="1">SCS SDK plugin (SHM): github.com/RenCloud/scs-sdk-plugin</li>
-                <li data-i18n="settings.helpLinkPrism" data-i18n-html="1">PrismTextureStreamer: github.com/Baldywaldy09/PrismTextureStreamer</li>
-              </ul>
-
-              <h4 class="settings-help__sub" data-i18n="settings.helpDefender">Windows Defender</h4>
-              <p class="settings-help__text" data-i18n="settings.helpDefenderText">
-                The file may be flagged by Windows Defender as suspicious (false positive).
-              </p>
-
-              <h4 class="settings-help__sub" data-i18n="settings.helpUsage">How to use</h4>
-              <ol class="settings-help__list settings-help__list--ordered">
-                <li data-i18n="settings.helpUse1">Start the game and ensure Funbit or the SHM plugin provides telemetry.</li>
-                <li data-i18n="settings.helpUse2">In Settings (7) set music folder, live_streams.sii path, telemetry source, window size / frameless.</li>
-                <li data-i18n="settings.helpUse3">Press Scan (music) and Load (radio), then Save.</li>
-                <li data-i18n="settings.helpUse4">Use numpad: screen cycle, OFF, playlists, media keys. Rebind keys in Settings via Change… (globals muted in Settings).</li>
-                <li data-i18n="settings.helpUse5">Media and Radio share one audio output: only the focused tab is active.</li>
-                <li data-i18n="settings.helpUse6">Idle — clock + marquee (in cycle, not in left nav). OFF — black screen; wake with the same OFF key or power button.</li>
-              </ol>
-
-              <h4 class="settings-help__sub" data-i18n="settings.helpKeys">Keys (defaults)</h4>
-              <ul class="settings-help__list">
-                <li><strong id="help-cycle-key">Numpad0</strong> <span data-i18n="settings.helpKeyCycle">— cycle: Idle → Home → Media → Radio → Job → Vehicle → Status · hold ≥0.7s → Status</span></li>
-                <li data-i18n="settings.helpKeyDigits">1–6 Home / Media / Radio / Job / Vehicle / Status · 7 Settings</li>
-                <li><strong id="help-off-key">NumpadEnter</strong> <span data-i18n="settings.helpKeyOff">— OFF (black screen) / wake</span></li>
-                <li><strong id="help-playlist-key">NumpadDecimal</strong> <span data-i18n="settings.helpKeyPlaylist">— cycle playlist (Media)</span></li>
-                <li data-i18n="settings.helpKeyMedia">Media ▶/❚❚ · ◀◀ · ▶▶ — play/pause, prev, next</li>
-                <li data-i18n="settings.helpKeyF">F10 — theme Day/Night · F11 — fullscreen</li>
-                <li data-i18n="settings.helpKeyNote">Settings outside screen cycle · Idle and OFF not in left menu</li>
-              </ul>
-            </aside>
-
-            <aside class="settings-about" aria-labelledby="about-title">
-              <h3 id="about-title" class="settings-help__title" data-i18n="settings.aboutTitle">About</h3>
-              <dl class="settings-about__dl">
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutName">Name</dt>
-                  <dd id="app-name">Truck Media Hub</dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutVersion">Version</dt>
-                  <dd><span id="app-version">1.0.1</span> · <span id="app-phase">release</span></dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutAuthor">Author (prompt engineer)</dt>
-                  <dd id="app-author">Валерий 10AVOID</dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutAuthorPage">Author page</dt>
-                  <dd>
-                    <a id="app-author-url" class="settings-about__link" href="https://goga.zone/u/10avoid" target="_blank" rel="noopener noreferrer">https://goga.zone/u/10avoid</a>
-                  </dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutAgent">Implementation agent</dt>
-                  <dd id="app-agent">Grok (xAI)</dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutPlatform">Platform</dt>
-                  <dd id="app-platform" class="settings-about__platform" data-i18n="settings.aboutPlatformText">
-                    Tauri 2 — native Windows shell (WebView2) + IPC. Rust backend: media library, hotkeys, Funbit/SHM telemetry, live_streams radio. Vanilla HTML/CSS/JS frontend.
-                  </dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutData">Data folder</dt>
-                  <dd id="app-root" class="settings-about__mono">—</dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutTel">ETS2/ATS telemetry</dt>
-                  <dd class="settings-about__platform">
-                    <a class="settings-about__link" href="https://github.com/Funbit/ets2-telemetry-server" target="_blank" rel="noopener noreferrer">Funbit ets2-telemetry-server</a>
-                    ·
-                    <a class="settings-about__link" href="https://github.com/RenCloud/scs-sdk-plugin" target="_blank" rel="noopener noreferrer">scs-sdk-plugin (RenCloud)</a>
-                  </dd>
-                </div>
-                <div class="settings-about__row">
-                  <dt data-i18n="settings.aboutPrism">Prism (in-cabin screen)</dt>
-                  <dd>
-                    <a class="settings-about__link" href="https://github.com/Baldywaldy09/PrismTextureStreamer" target="_blank" rel="noopener noreferrer">github.com/Baldywaldy09/PrismTextureStreamer</a>
-                  </dd>
-                </div>
-              </dl>
-              <!-- legacy id for any scripts expecting app-phase text block -->
-              <p id="app-phase-legacy" class="settings-about__line" hidden></p>
-            </aside>
-
-            <aside class="settings-rights" aria-labelledby="rights-title">
-              <h3 id="rights-title" class="settings-help__title" data-i18n="settings.rightsTitle">Rights & usage</h3>
-              <p class="settings-help__text" data-i18n="settings.rightsIntro">
-                Demo tracks in the music/ folder were created with Suno. Under Suno rules, the rights holder has full commercial rights to these tracks.
-              </p>
-              <h4 class="settings-help__sub" data-i18n="settings.rightsPersonal">Personal & non-commercial use</h4>
-              <p class="settings-help__text" data-i18n="settings.rightsPersonalText">
-                You may freely listen, share, use on streams and for personal use with mandatory attribution (AIDOLLOID + project site link).
-              </p>
-              <h4 class="settings-help__sub" data-i18n="settings.rightsCommercial">Commercial use</h4>
-              <p class="settings-help__text" data-i18n="settings.rightsCommercialText">
-                Monetization, advertising, sale, or use in projects for profit only with written permission from the rights holder.
-              </p>
-              <p class="settings-help__text settings-rights__thanks" data-i18n="settings.rightsThanks">
-                Thank you for understanding.
-              </p>
-              <p class="settings-help__text">
-                <span data-i18n="settings.rightsMusic">Music project:</span>
-                <a class="settings-about__link" href="https://www.aidolloid.ru/ru" target="_blank" rel="noopener noreferrer">aidolloid.ru</a>
-                ·
-                <a class="settings-about__link" href="https://aidolloid.vercel.app/ru/" target="_blank" rel="noopener noreferrer">aidolloid.vercel.app</a>
-              </p>
-              <p class="settings-field__hint" data-i18n="settings.rightsFull">
-                Full text: MUSIC_RIGHTS.md in the portable package. Truck Media Hub code is MIT (see LICENSE).
-              </p>
-            </aside>
           </div>
         </section>
       </main>
@@ -700,6 +679,23 @@
         <button type="button" id="btn-theme" class="bb-theme" title="Тема Day / Night (F10)">
           <span id="btn-theme-icon" aria-hidden="true">☾</span>
           <span id="btn-theme-label">Night</span>
+        </button>
+        <!-- Mini only (CSS): return path to Settings without left rail; tablet keeps nav rail -->
+        <button
+          type="button"
+          id="btn-settings"
+          class="bb-settings"
+          data-nav="settings"
+          title="Settings (7)"
+          data-i18n-title="nav.settings"
+          aria-label="Settings"
+        >
+          <svg class="bb-settings__ico" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+            />
+          </svg>
         </button>
         <!-- legacy chip for telemetry.js -->
         <span id="fuel-chip" hidden>⛽ —</span>
