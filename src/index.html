@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="ru" data-theme="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Truck Media Hub</title>
+    <link rel="stylesheet" href="styles/themes.css" />
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/media.css" />
+    <link rel="stylesheet" href="styles/radio.css" />
+    <link rel="stylesheet" href="styles/idle-off.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Left rail (unchanged items — Idle/Off are NOT menu entries) -->
+      <nav class="nav-rail" aria-label="Разделы">
+        <div class="nav-rail__brand">TMH</div>
+
+        <button type="button" class="nav-item is-active" data-nav="home" title="Home (1)">
+          <span class="nav-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5z"/></svg>
+          </span>
+          <span class="nav-item__label" data-i18n="nav.home">Home</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="media" title="Media (2)">
+          <span class="nav-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+          </span>
+          <span class="nav-item__label" data-i18n="nav.media">Media</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="radio" title="Radio (3)">
+          <span class="nav-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.93 4.93a10 10 0 0 1 14.14 0"/><path d="M7.76 7.76a6 6 0 0 1 8.48 0"/><path d="M16.24 16.24a6 6 0 0 1-8.48 0"/><path d="M19.07 19.07a10 10 0 0 1-14.14 0"/></svg>
+          </span>
+          <span class="nav-item__label" data-i18n="nav.radio">Radio</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="job" title="Job (4)">
+          <span class="nav-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          </span>
+          <span class="nav-item__label" data-i18n="nav.job">Job</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="fuel" title="Vehicle (5)">
+          <span class="nav-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 17h10v-7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v7z"/><path d="M15 10h2.5L20 13v4h-2"/><circle cx="8" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>
+          </span>
+          <span class="nav-item__label" data-i18n="nav.vehicle">Vehicle</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="status" title="Status (6)">
+          <span class="nav-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-4"/></svg>
+          </span>
+          <span class="nav-item__label" data-i18n="nav.status">Status</span>
+        </button>
+
+        <div class="nav-rail__spacer"></div>
+
+        <button type="button" class="nav-item nav-item--settings" data-nav="settings" title="Settings (7)">
+          <span class="nav-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </span>
+          <span class="nav-item__label" data-i18n="nav.settings">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Top bar -->
+      <header class="top-bar" role="banner">
+        <div class="top-bar__title" id="screen-title">Home</div>
+        <div class="top-bar__right">
+          <span id="game-time" class="top-bar__time" title="Игровое время">--:--</span>
+          <span
+            id="signal-bars"
+            class="signal-bars"
+            title="Связь с игрой"
+            data-level="0"
+            aria-label="Уровень связи"
+          >
+            <i></i><i></i><i></i><i></i><i></i>
+          </span>
+          <span id="icon-bt" class="icon-bt" title="Bluetooth" aria-label="Bluetooth" data-on="0">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 7l10 10-5 5V2l5 5L7 17" />
+            </svg>
+          </span>
+          <span class="top-bar__conn" title="Связь с игрой">
+            <span id="connection-dot" class="dot" aria-hidden="true"></span>
+            <span id="connection-label">offline</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- Screens -->
+      <main id="screen-root" class="screen-root" role="main">
+        <!-- HOME -->
+        <section id="screen-home" class="screen screen--home is-active" data-screen="home">
+          <h1 class="screen__heading" data-i18n="home.heading">Applications</h1>
+          <div class="home-grid">
+            <button type="button" class="widget widget--click" data-nav="media" id="home-now-playing">
+              <p class="widget__label" data-i18n="home.nowPlaying">Now Playing</p>
+              <div class="widget__row">
+                <div class="widget__cover" id="home-np-cover"></div>
+                <div class="widget__grow">
+                  <p class="widget__title" id="home-np-title">No track</p>
+                  <p class="widget__meta" id="home-np-artist">Open Media</p>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="widget widget--click" data-nav="job" id="home-job">
+              <p class="widget__label" data-i18n="home.currentJob">Current Job</p>
+              <p class="widget__value" id="home-job-route">— → —</p>
+              <p class="widget__meta" id="home-job-meta">No job</p>
+            </button>
+
+            <button type="button" class="widget widget--click" data-nav="fuel" id="home-fuel">
+              <p class="widget__label" data-i18n="home.fuel">Fuel</p>
+              <p class="widget__value" id="home-fuel-pct">— %</p>
+              <p class="widget__meta" id="home-fuel-meta">Range —</p>
+            </button>
+
+            <button type="button" class="widget widget--click" data-nav="fuel" id="home-truck">
+              <p class="widget__label" data-i18n="home.truckStatus">Truck Status</p>
+              <p class="widget__value" id="home-truck-speed">—</p>
+              <p class="widget__meta" id="home-truck-meta">—</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- MEDIA -->
+        <section id="screen-media" class="screen screen--media" data-screen="media" hidden>
+          <div class="mm" id="mm-root">
+            <div class="mm__ambient" id="mm-ambient" aria-hidden="true"></div>
+
+            <div class="mm__playlists-wrap">
+              <div class="mm__playlists-head">
+                <p class="mm__section-label" data-i18n="media.playlists">Playlists</p>
+                <p id="mm-status" class="mm__status" aria-live="polite"></p>
+              </div>
+              <div id="playlist-strip" class="mm__playlists" role="listbox"></div>
+            </div>
+
+            <div class="mm__body">
+              <div class="mm__stage">
+                <div class="mm__vol-rail" title="Громкость">
+                  <div class="mm__vol-track">
+                    <input
+                      id="mm-volume"
+                      class="mm__volume mm__volume--vert"
+                      type="range"
+                      min="0"
+                      max="100"
+                      value="70"
+                      step="1"
+                      aria-label="Громкость"
+                    />
+                  </div>
+                  <span id="mm-vol-icon" class="mm__vol-icon is-on" aria-hidden="true"></span>
+                </div>
+
+                <div class="mm__center">
+                  <p id="mm-track-count" class="mm__track-count">0 треков</p>
+                  <div class="mm__cover-wrap">
+                    <div id="mm-cover" class="mm__cover mm__cover--empty" aria-hidden="true"></div>
+                  </div>
+                  <div class="mm__meta">
+                    <p id="mm-title" class="mm__title">Нет трека</p>
+                    <p class="mm__byline">
+                      <span id="mm-artist">Музыка в Settings</span>
+                      <span id="mm-album-sep" class="mm__dot" hidden>·</span>
+                      <span id="mm-album" class="mm__album"></span>
+                    </p>
+                  </div>
+                  <div class="mm__progress-block">
+                    <input id="mm-seek" class="mm__seek" type="range" min="0" max="1000" value="0" step="1" />
+                    <div class="mm__times">
+                      <span id="mm-time-cur">0:00</span>
+                      <span id="mm-time-dur">0:00</span>
+                    </div>
+                  </div>
+                  <div class="mm__controls">
+                    <button type="button" id="btn-shuffle" class="btn btn--control btn--ghost" title="Shuffle">⇄</button>
+                    <button type="button" id="btn-prev" class="btn btn--control" title="Previous">⏮</button>
+                    <button type="button" id="btn-play" class="btn btn--control btn--primary" title="Play / Pause">▶</button>
+                    <button type="button" id="btn-next" class="btn btn--control" title="Next">⏭</button>
+                    <button type="button" id="btn-repeat" class="btn btn--control btn--ghost" title="Repeat">🔁</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sliding track list from right; tab always visible -->
+              <aside class="mm__drawer" id="mm-list-panel" aria-label="Track list">
+                <button
+                  type="button"
+                  id="btn-toggle-playlist"
+                  class="mm__drawer-tab"
+                  title="Показать / скрыть список треков"
+                  aria-expanded="true"
+                  aria-controls="track-list"
+                >
+                  playlist
+                </button>
+                <div class="mm__drawer-body">
+                  <div class="mm__list-head">
+                    <p class="mm__section-label">Tracks</p>
+                  </div>
+                  <div id="track-list" class="mm__tracklist" role="list"></div>
+                </div>
+              </aside>
+            </div>
+
+            <!-- kept for legacy JS refs (hidden) -->
+            <button type="button" id="btn-pick-folder" hidden></button>
+            <button type="button" id="btn-scan" hidden></button>
+          </div>
+        </section>
+
+        <!-- RADIO — internet streams from live_streams.sii (ETS2/ATS format) -->
+        <section id="screen-radio" class="screen screen--radio" data-screen="radio" hidden>
+          <div class="mm mm--radio" id="radio-root">
+            <div class="mm__ambient" aria-hidden="true"></div>
+            <div class="mm__body">
+              <div class="mm__stage">
+                <div class="mm__vol-rail" title="Громкость">
+                  <div class="mm__vol-track">
+                    <input
+                      id="radio-volume"
+                      class="mm__volume mm__volume--vert"
+                      type="range"
+                      min="0"
+                      max="100"
+                      value="70"
+                      step="1"
+                      aria-label="Громкость радио"
+                    />
+                  </div>
+                  <span id="radio-vol-icon" class="mm__vol-icon is-on" aria-hidden="true"></span>
+                </div>
+                <div class="mm__center">
+                  <p id="radio-station-count" class="mm__track-count"></p>
+                  <div class="mm__cover-wrap">
+                    <div id="radio-cover" class="mm__cover mm__cover--empty radio-dial" aria-hidden="true">
+                      <span class="radio-dial__icon">📡</span>
+                    </div>
+                  </div>
+                  <div class="mm__meta">
+                    <p id="radio-title" class="mm__title">no signal</p>
+                    <p class="mm__byline">
+                      <span id="radio-genre"></span>
+                      <span id="radio-album-sep" class="mm__dot" hidden>·</span>
+                      <span id="radio-meta"></span>
+                    </p>
+                  </div>
+                  <p id="radio-status" class="radio-status is-offline" aria-live="polite">no signal</p>
+                  <div class="mm__controls radio-controls">
+                    <button type="button" id="radio-prev" class="btn btn--control" title="Previous">⏮</button>
+                    <button type="button" id="radio-play" class="btn btn--control btn--primary" title="Play / Pause">▶</button>
+                    <button type="button" id="radio-next" class="btn btn--control" title="Next">⏭</button>
+                  </div>
+                </div>
+              </div>
+              <aside class="mm__drawer" id="radio-list-panel" aria-label="Stations">
+                <button
+                  type="button"
+                  id="btn-toggle-radio-list"
+                  class="mm__drawer-tab"
+                  title="Stations"
+                  aria-expanded="true"
+                >
+                  stations
+                </button>
+                <div class="mm__drawer-body">
+                  <div class="mm__list-head">
+                    <p class="mm__section-label">Stations</p>
+                  </div>
+                  <div id="radio-station-list" class="mm__tracklist" role="list"></div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- JOB -->
+        <section id="screen-job" class="screen screen--job" data-screen="job" hidden>
+          <h2 class="screen__heading" data-i18n="job.heading">Job</h2>
+          <p id="job-sub" class="screen__sub" data-i18n="job.waiting">Waiting for telemetry…</p>
+          <!--
+            Layout (3 cols):
+            [ Route full ]
+            [ Cargo full ]
+            [ Remaining | Income | Status ]
+            [ Rest          | Limit     ]
+          -->
+          <div class="info-grid info-grid--job">
+            <article class="info-card job-card job-card--route">
+              <h3 class="info-card__label" data-i18n="job.route">Route</h3>
+              <p id="job-route" class="info-card__value">— → —</p>
+              <p id="job-companies" class="info-card__hint">—</p>
+            </article>
+            <article class="info-card job-card job-card--cargo">
+              <h3 class="info-card__label" data-i18n="job.cargo">Cargo</h3>
+              <p id="job-cargo" class="info-card__value">—</p>
+              <p id="job-mass" class="info-card__hint">—</p>
+            </article>
+            <article class="info-card job-card job-card--remain">
+              <h3 class="info-card__label" data-i18n="job.remain">Remaining</h3>
+              <p id="job-remain" class="info-card__value">—</p>
+            </article>
+            <article class="info-card job-card job-card--income">
+              <h3 class="info-card__label" data-i18n="job.income">Income</h3>
+              <p id="job-income" class="info-card__value">—</p>
+            </article>
+            <article class="info-card job-card job-card--status">
+              <h3 class="info-card__label" data-i18n="job.status">Status</h3>
+              <p id="job-status" class="info-card__value">—</p>
+            </article>
+            <article class="info-card job-card job-card--rest">
+              <h3 class="info-card__label" data-i18n="job.rest">Rest</h3>
+              <p id="job-rest" class="info-card__value">—</p>
+              <p class="info-card__hint" data-i18n="job.restHint">Until mandatory stop</p>
+            </article>
+            <article class="info-card job-card job-card--limit">
+              <h3 class="info-card__label" data-i18n="job.limit">Limit</h3>
+              <p id="job-limit" class="info-card__value">—</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- VEHICLE (id fuel for compatibility) — live driving dashboard -->
+        <section id="screen-fuel" class="screen screen--fuel" data-screen="fuel" hidden>
+          <h2 class="screen__heading" data-i18n="vehicle.heading">Vehicle</h2>
+          <p id="fuel-sub" class="screen__sub" data-i18n="job.waiting">Waiting for telemetry…</p>
+          <div class="veh">
+            <div class="veh__fuel">
+              <div class="veh__fuel-head">
+                <span class="veh__label" data-i18n="vehicle.fuel">Fuel</span>
+                <strong id="fuel-percent" class="veh__big">— %</strong>
+              </div>
+              <div class="gauge gauge--veh" aria-hidden="true">
+                <div id="fuel-gauge-fill" class="gauge__fill" style="width: 0%"></div>
+              </div>
+              <p id="fuel-amount" class="veh__sub">—</p>
+            </div>
+            <div class="veh__grid">
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.speed">Speed</span><strong id="fuel-speed" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.gear">Gear</span><strong id="fuel-gear" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.cruise">Cruise</span><strong id="fuel-cruise" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.limit">Limit</span><strong id="fuel-limit" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.range">Range</span><strong id="fuel-range" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.avg">Consumption</span><strong id="fuel-avg" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.rpm">RPM</span><strong id="fuel-rpm" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.odo">Odometer</span><strong id="fuel-odo" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.water">Coolant</span><strong id="fuel-water" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.oil">Oil</span><strong id="fuel-oil" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.air">Air</span><strong id="fuel-air" class="veh__val">—</strong></div>
+              <div class="veh__cell"><span class="veh__label" data-i18n="vehicle.battery">Battery</span><strong id="fuel-battery" class="veh__val">—</strong></div>
+            </div>
+            <div class="veh__foot">
+              <div class="veh__cell veh__cell--wide">
+                <span class="veh__label" data-i18n="vehicle.truck">Truck</span>
+                <strong id="fuel-truck" class="veh__val">—</strong>
+              </div>
+              <div class="veh__cell">
+                <span class="veh__label" data-i18n="vehicle.adblue">AdBlue</span>
+                <strong id="fuel-adblue" class="veh__val">—</strong>
+                <span id="fuel-adblue-hint" class="veh__sub">—</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STATUS / Technical condition — wear & static health (long-press Num0) -->
+        <section id="screen-status" class="screen screen--status" data-screen="status" hidden>
+          <h2 class="screen__heading" data-i18n="status.heading">Technical status</h2>
+          <p id="status-sub" class="screen__sub" data-i18n="status.sub">Wear & warnings · hold Num0</p>
+          <div class="status-panel">
+            <div id="status-service-banner" class="service-banner" hidden>
+              <img class="service-banner__icon" src="assets/alerts/engine_check.png" alt="" width="72" height="72" />
+              <div class="service-banner__text">
+                <strong data-i18n="status.service">Visit a service station!</strong>
+                <span id="status-service-detail">—</span>
+              </div>
+            </div>
+            <div class="wear-grid" id="wear-grid">
+              <div class="wear-row">
+                <span class="wear-row__label" data-i18n="status.engine">Engine</span>
+                <div class="wear-bar"><i id="wear-engine" style="width:0%"></i></div>
+                <strong id="wear-engine-pct" class="wear-row__pct">—</strong>
+              </div>
+              <div class="wear-row">
+                <span class="wear-row__label" data-i18n="status.trans">Transmission</span>
+                <div class="wear-bar"><i id="wear-trans" style="width:0%"></i></div>
+                <strong id="wear-trans-pct" class="wear-row__pct">—</strong>
+              </div>
+              <div class="wear-row">
+                <span class="wear-row__label" data-i18n="status.cabin">Cabin</span>
+                <div class="wear-bar"><i id="wear-cabin" style="width:0%"></i></div>
+                <strong id="wear-cabin-pct" class="wear-row__pct">—</strong>
+              </div>
+              <div class="wear-row">
+                <span class="wear-row__label" data-i18n="status.chassis">Chassis</span>
+                <div class="wear-bar"><i id="wear-chassis" style="width:0%"></i></div>
+                <strong id="wear-chassis-pct" class="wear-row__pct">—</strong>
+              </div>
+              <div class="wear-row">
+                <span class="wear-row__label" data-i18n="status.wheels">Wheels</span>
+                <div class="wear-bar"><i id="wear-wheels" style="width:0%"></i></div>
+                <strong id="wear-wheels-pct" class="wear-row__pct">—</strong>
+              </div>
+            </div>
+            <p id="status-wear-summary" class="status-wear-summary" data-i18n="status.wearMaxOffline">Overall (max): —</p>
+            <div class="status-notes">
+              <p id="status-air-note">Давление воздуха: —</p>
+              <p id="status-bat-note">АКБ: —</p>
+              <p id="status-adblue-note">AdBlue: —</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS (not in global cycle) -->
+        <section id="screen-settings" class="screen screen--settings" data-screen="settings" hidden>
+          <h2 class="screen__heading" data-i18n="settings.heading">Settings</h2>
+          <div class="settings-grid">
+            <label class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.locale">Language</span>
+              <select id="set-locale" class="settings-input settings-input--narrow">
+                <option value="en">English</option>
+                <option value="ru">Русский</option>
+                <option value="zh">中文</option>
+                <option value="es">Español</option>
+                <option value="tr">Türkçe</option>
+              </select>
+              <span class="settings-field__hint" data-i18n="settings.localeHint">UI language. Default follows system if available, else English.</span>
+            </label>
+            <label class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.musicPath">Music folder</span>
+              <div class="settings-field__row">
+                <input id="set-music-path" class="settings-input" type="text" spellcheck="false" />
+                <button type="button" id="set-pick-music" class="btn btn--soft" data-i18n="settings.browse">Browse…</button>
+                <button type="button" id="set-scan-music" class="btn btn--soft" data-i18n="settings.scan">Scan</button>
+              </div>
+            </label>
+            <label class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.radioPath">Radio · live_streams.sii</span>
+              <div class="settings-field__row">
+                <input id="set-radio-path" class="settings-input" type="text" spellcheck="false" placeholder="live_streams.sii" />
+                <button type="button" id="set-pick-radio" class="btn btn--soft" data-i18n="settings.browse">Browse…</button>
+                <button type="button" id="set-load-radio" class="btn btn--soft" data-i18n="settings.load">Load</button>
+              </div>
+            </label>
+            <label class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.funbit">Funbit URL</span>
+              <input id="set-funbit-url" class="settings-input" type="text" spellcheck="false" />
+            </label>
+            <label class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.poll">Telemetry interval (ms)</span>
+              <input id="set-poll-ms" class="settings-input settings-input--narrow" type="number" min="100" max="5000" step="50" />
+            </label>
+            <label class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.telSource">Telemetry source</span>
+              <select id="set-tel-source" class="settings-input">
+                <option value="auto" data-i18n="settings.telAuto">auto — SHM, then Funbit</option>
+                <option value="shm" data-i18n="settings.telShm">shm — Shared Memory</option>
+                <option value="funbit" data-i18n="settings.telFunbit">funbit — HTTP</option>
+              </select>
+            </label>
+            <div class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.hotkeyCycle">Global screen-cycle key</span>
+              <div class="settings-field__row">
+                <input id="set-cycle-hotkey" class="settings-input settings-input--hotkey" type="text" readonly spellcheck="false" placeholder="Numpad0" />
+                <button type="button" id="set-cycle-hotkey-btn" class="btn btn--soft" data-hotkey-kind="cycle" data-i18n="settings.change">Change…</button>
+              </div>
+              <span class="settings-field__hint" data-i18n="settings.hotkeyCycleHint">Short press — cycle · hold ≥0.7s — Status</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.hotkeyOff">Global power-off key (OFF)</span>
+              <div class="settings-field__row">
+                <input id="set-off-hotkey" class="settings-input settings-input--hotkey" type="text" readonly spellcheck="false" placeholder="NumpadEnter" />
+                <button type="button" id="set-off-hotkey-btn" class="btn btn--soft" data-hotkey-kind="off" data-i18n="settings.change">Change…</button>
+              </div>
+              <span class="settings-field__hint" data-i18n="settings.hotkeyOffHint">Black screen / wake · default Numpad Enter</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field__label" data-i18n="settings.hotkeyPlaylist">Global playlist-cycle key</span>
+              <div class="settings-field__row">
+                <input id="set-playlist-hotkey" class="settings-input settings-input--hotkey" type="text" readonly spellcheck="false" placeholder="NumpadDecimal" />
+                <button type="button" id="set-playlist-hotkey-btn" class="btn btn--soft" data-hotkey-kind="playlist" data-i18n="settings.change">Change…</button>
+              </div>
+              <span class="settings-field__hint" data-i18n="settings.hotkeyPlaylistHint">Media: next playlist · default Numpad Del</span>
+            </div>
+            <label class="settings-field settings-field--check">
+              <input id="set-frameless" type="checkbox" />
+              <span data-i18n="settings.frameless">Frameless — no window frame (Prism)</span>
+            </label>
+            <div class="settings-field settings-field--row2">
+              <label>
+                <span class="settings-field__label" data-i18n="settings.width">Width</span>
+                <input id="set-win-w" class="settings-input" type="number" min="800" max="7680" />
+              </label>
+              <label>
+                <span class="settings-field__label" data-i18n="settings.height">Height</span>
+                <input id="set-win-h" class="settings-input" type="number" min="600" max="4320" />
+              </label>
+            </div>
+            <div class="settings-actions">
+              <button type="button" id="set-save" class="btn btn--soft btn--primary-text" data-i18n="settings.save">Save</button>
+              <button type="button" id="set-refresh-tel" class="btn btn--soft" data-i18n="settings.refreshTel">Refresh telemetry</button>
+              <button type="button" id="set-reset-window" class="btn btn--soft" data-i18n="settings.resetWindow">Reset window</button>
+              <span id="set-status" class="settings-status"></span>
+            </div>
+
+            <aside class="settings-help" aria-labelledby="help-title">
+              <h3 id="help-title" class="settings-help__title" data-i18n="settings.helpTitle">Reference</h3>
+
+              <h4 class="settings-help__sub" data-i18n="settings.helpEssence">Overview</h4>
+              <p class="settings-help__text" data-i18n="settings.helpEssenceText">
+                Truck Media Hub is a cabin HMI app for ETS2/ATS.
+              </p>
+
+              <h4 class="settings-help__sub" data-i18n="settings.helpDeps">Dependencies</h4>
+              <ul class="settings-help__list">
+                <li data-i18n="settings.helpDep1">Windows — global hotkeys (low-level keyboard hook)</li>
+                <li data-i18n="settings.helpDep2">ETS2 or ATS — for live telemetry (UI works without the game)</li>
+                <li data-i18n="settings.helpDep3" data-i18n-html="1">Telemetry (one of): Funbit and/or scs-sdk-plugin</li>
+                <li data-i18n="settings.helpDep4">Music — folder with tracks (subfolders = playlists), scan in Settings</li>
+                <li data-i18n="settings.helpDep5">Radio — live_streams.sii file (ETS2 format: URL|Name|Genre|…)</li>
+                <li data-i18n="settings.helpDep6" data-i18n-html="1">In-cabin screen (optional): PrismTextureStreamer</li>
+              </ul>
+
+              <h4 class="settings-help__sub" data-i18n="settings.helpLinks">Project links</h4>
+              <ul class="settings-help__list">
+                <li data-i18n="settings.helpLinkFunbit" data-i18n-html="1">Funbit telemetry: github.com/Funbit/ets2-telemetry-server</li>
+                <li data-i18n="settings.helpLinkShm" data-i18n-html="1">SCS SDK plugin (SHM): github.com/RenCloud/scs-sdk-plugin</li>
+                <li data-i18n="settings.helpLinkPrism" data-i18n-html="1">PrismTextureStreamer: github.com/Baldywaldy09/PrismTextureStreamer</li>
+              </ul>
+
+              <h4 class="settings-help__sub" data-i18n="settings.helpDefender">Windows Defender</h4>
+              <p class="settings-help__text" data-i18n="settings.helpDefenderText">
+                The file may be flagged by Windows Defender as suspicious (false positive).
+              </p>
+
+              <h4 class="settings-help__sub" data-i18n="settings.helpUsage">How to use</h4>
+              <ol class="settings-help__list settings-help__list--ordered">
+                <li data-i18n="settings.helpUse1">Start the game and ensure Funbit or the SHM plugin provides telemetry.</li>
+                <li data-i18n="settings.helpUse2">In Settings (7) set music folder, live_streams.sii path, telemetry source, window size / frameless.</li>
+                <li data-i18n="settings.helpUse3">Press Scan (music) and Load (radio), then Save.</li>
+                <li data-i18n="settings.helpUse4">Use numpad: screen cycle, OFF, playlists, media keys. Rebind keys in Settings via Change… (globals muted in Settings).</li>
+                <li data-i18n="settings.helpUse5">Media and Radio share one audio output: only the focused tab is active.</li>
+                <li data-i18n="settings.helpUse6">Idle — clock + marquee (in cycle, not in left nav). OFF — black screen; wake with the same OFF key or power button.</li>
+              </ol>
+
+              <h4 class="settings-help__sub" data-i18n="settings.helpKeys">Keys (defaults)</h4>
+              <ul class="settings-help__list">
+                <li><strong id="help-cycle-key">Numpad0</strong> <span data-i18n="settings.helpKeyCycle">— cycle: Idle → Home → Media → Radio → Job → Vehicle → Status · hold ≥0.7s → Status</span></li>
+                <li data-i18n="settings.helpKeyDigits">1–6 Home / Media / Radio / Job / Vehicle / Status · 7 Settings</li>
+                <li><strong id="help-off-key">NumpadEnter</strong> <span data-i18n="settings.helpKeyOff">— OFF (black screen) / wake</span></li>
+                <li><strong id="help-playlist-key">NumpadDecimal</strong> <span data-i18n="settings.helpKeyPlaylist">— cycle playlist (Media)</span></li>
+                <li data-i18n="settings.helpKeyMedia">Media ▶/❚❚ · ◀◀ · ▶▶ — play/pause, prev, next</li>
+                <li data-i18n="settings.helpKeyF">F10 — theme Day/Night · F11 — fullscreen</li>
+                <li data-i18n="settings.helpKeyNote">Settings outside screen cycle · Idle and OFF not in left menu</li>
+              </ul>
+            </aside>
+
+            <aside class="settings-about" aria-labelledby="about-title">
+              <h3 id="about-title" class="settings-help__title" data-i18n="settings.aboutTitle">About</h3>
+              <dl class="settings-about__dl">
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutName">Name</dt>
+                  <dd id="app-name">Truck Media Hub</dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutVersion">Version</dt>
+                  <dd><span id="app-version">1.0.1</span> · <span id="app-phase">release</span></dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutAuthor">Author (prompt engineer)</dt>
+                  <dd id="app-author">Валерий 10AVOID</dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutAuthorPage">Author page</dt>
+                  <dd>
+                    <a id="app-author-url" class="settings-about__link" href="https://goga.zone/u/10avoid" target="_blank" rel="noopener noreferrer">https://goga.zone/u/10avoid</a>
+                  </dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutAgent">Implementation agent</dt>
+                  <dd id="app-agent">Grok (xAI)</dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutPlatform">Platform</dt>
+                  <dd id="app-platform" class="settings-about__platform" data-i18n="settings.aboutPlatformText">
+                    Tauri 2 — native Windows shell (WebView2) + IPC. Rust backend: media library, hotkeys, Funbit/SHM telemetry, live_streams radio. Vanilla HTML/CSS/JS frontend.
+                  </dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutData">Data folder</dt>
+                  <dd id="app-root" class="settings-about__mono">—</dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutTel">ETS2/ATS telemetry</dt>
+                  <dd class="settings-about__platform">
+                    <a class="settings-about__link" href="https://github.com/Funbit/ets2-telemetry-server" target="_blank" rel="noopener noreferrer">Funbit ets2-telemetry-server</a>
+                    ·
+                    <a class="settings-about__link" href="https://github.com/RenCloud/scs-sdk-plugin" target="_blank" rel="noopener noreferrer">scs-sdk-plugin (RenCloud)</a>
+                  </dd>
+                </div>
+                <div class="settings-about__row">
+                  <dt data-i18n="settings.aboutPrism">Prism (in-cabin screen)</dt>
+                  <dd>
+                    <a class="settings-about__link" href="https://github.com/Baldywaldy09/PrismTextureStreamer" target="_blank" rel="noopener noreferrer">github.com/Baldywaldy09/PrismTextureStreamer</a>
+                  </dd>
+                </div>
+              </dl>
+              <!-- legacy id for any scripts expecting app-phase text block -->
+              <p id="app-phase-legacy" class="settings-about__line" hidden></p>
+            </aside>
+
+            <aside class="settings-rights" aria-labelledby="rights-title">
+              <h3 id="rights-title" class="settings-help__title" data-i18n="settings.rightsTitle">Rights & usage</h3>
+              <p class="settings-help__text" data-i18n="settings.rightsIntro">
+                Demo tracks in the music/ folder were created with Suno. Under Suno rules, the rights holder has full commercial rights to these tracks.
+              </p>
+              <h4 class="settings-help__sub" data-i18n="settings.rightsPersonal">Personal & non-commercial use</h4>
+              <p class="settings-help__text" data-i18n="settings.rightsPersonalText">
+                You may freely listen, share, use on streams and for personal use with mandatory attribution (AIDOLLOID + project site link).
+              </p>
+              <h4 class="settings-help__sub" data-i18n="settings.rightsCommercial">Commercial use</h4>
+              <p class="settings-help__text" data-i18n="settings.rightsCommercialText">
+                Monetization, advertising, sale, or use in projects for profit only with written permission from the rights holder.
+              </p>
+              <p class="settings-help__text settings-rights__thanks" data-i18n="settings.rightsThanks">
+                Thank you for understanding.
+              </p>
+              <p class="settings-help__text">
+                <span data-i18n="settings.rightsMusic">Music project:</span>
+                <a class="settings-about__link" href="https://www.aidolloid.ru/ru" target="_blank" rel="noopener noreferrer">aidolloid.ru</a>
+                ·
+                <a class="settings-about__link" href="https://aidolloid.vercel.app/ru/" target="_blank" rel="noopener noreferrer">aidolloid.vercel.app</a>
+              </p>
+              <p class="settings-field__hint" data-i18n="settings.rightsFull">
+                Full text: MUSIC_RIGHTS.md in the portable package. Truck Media Hub code is MIT (see LICENSE).
+              </p>
+            </aside>
+          </div>
+        </section>
+      </main>
+
+      <!-- Global alert toast (fuel / service) -->
+      <div id="tmh-toast" class="tmh-toast" hidden role="status" aria-live="assertive">
+        <img id="tmh-toast-icon" class="tmh-toast__icon" alt="" width="40" height="40" hidden />
+        <!-- Same fuel_icon.svg mask as bottom bar (not the old inline path) -->
+        <span id="tmh-toast-glyph" class="tmh-toast__fuel-ico" aria-hidden="true" hidden></span>
+        <span id="tmh-toast-text" class="tmh-toast__text"></span>
+      </div>
+
+      <!-- Bottom status -->
+      <footer class="bottom-bar">
+        <span class="bottom-chip" id="bb-fuel" title="Fuel">
+          <!-- Icon art: src/assets/alerts/fuel_icon.svg (edit that file) -->
+          <span class="bottom-chip__fuel-ico" id="bb-fuel-glyph" aria-hidden="true"></span>
+          <strong id="bb-fuel-val">—</strong>
+        </span>
+        <span class="bottom-chip bottom-chip--service" id="bb-service" title="Service" hidden>
+          <img class="bottom-chip__img" src="assets/alerts/engine_check.png" alt="" />
+          <strong id="bb-service-val">SERVICE</strong>
+        </span>
+        <span class="bottom-chip" id="bb-speed" title="Скорость">▶ <strong id="bb-speed-val">—</strong></span>
+        <span class="bottom-chip" id="bb-cruise" title="Cruise control" hidden>
+          CC <strong id="bb-cruise-val">—</strong>
+        </span>
+        <span class="bottom-chip" id="bb-job" title="Заказ">▣ <strong id="bb-job-val">Free</strong></span>
+        <span class="bottom-chip" id="bb-eta" title="Остаток / ETA">⏱ <strong id="bb-eta-val">—</strong></span>
+        <span class="bottom-chip" id="bb-rest" title="До обязательного отдыха" hidden>
+          🛏 <strong id="bb-rest-val">—</strong>
+        </span>
+        <span class="bottom-bar__grow"></span>
+        <!-- Light icons: edit SVGs in src/assets/lights/ (mask-tinted) -->
+        <div class="bb-lights" id="bb-lights" title="Lights" aria-label="Lights">
+          <span class="bb-light bb-light--park" id="bb-light-park" data-on="0" title="Parking lights" aria-label="Parking lights">
+            <span class="bb-light__ico bb-light__ico--parking" aria-hidden="true"></span>
+          </span>
+          <span class="bb-light bb-light--low" id="bb-light-low" data-on="0" title="Low beam" aria-label="Low beam">
+            <span class="bb-light__ico bb-light__ico--low" aria-hidden="true"></span>
+          </span>
+          <span class="bb-light bb-light--high" id="bb-light-high" data-on="0" title="High beam" aria-label="High beam">
+            <span class="bb-light__ico bb-light__ico--high" aria-hidden="true"></span>
+          </span>
+          <span class="bb-light bb-light--sep" aria-hidden="true"></span>
+          <span class="bb-light bb-light--brake" id="bb-park-brake" data-on="0" title="Parking brake" aria-label="Parking brake">
+            <span class="bb-light__ico bb-light__ico--brake" aria-hidden="true"></span>
+          </span>
+          <span class="bb-light bb-light--hazard" id="bb-hazard" data-on="0" title="Hazard lights" aria-label="Hazard lights">
+            <span class="bb-light__ico bb-light__ico--hazard" aria-hidden="true"></span>
+          </span>
+        </div>
+        <button type="button" id="btn-theme" class="bb-theme" title="Тема Day / Night (F10)">
+          <span id="btn-theme-icon" aria-hidden="true">☾</span>
+          <span id="btn-theme-label">Night</span>
+        </button>
+        <!-- legacy chip for telemetry.js -->
+        <span id="fuel-chip" hidden>⛽ —</span>
+      </footer>
+    </div>
+
+    <!-- Idle: screensaver clock (cycle position 1) — not in left nav -->
+    <section id="screen-idle" class="overlay-screen screen--idle" data-screen="idle" hidden>
+      <div class="idle-aero" aria-hidden="true">
+        <div class="idle-aero__mesh"></div>
+        <div class="idle-aero__sheen"></div>
+        <div class="idle-aero__layer idle-aero__layer--1"></div>
+        <div class="idle-aero__layer idle-aero__layer--2"></div>
+        <div class="idle-aero__layer idle-aero__layer--3"></div>
+        <div class="idle-aero__layer idle-aero__layer--4"></div>
+        <div class="idle-aero__wave idle-aero__wave--a"></div>
+        <div class="idle-aero__wave idle-aero__wave--b"></div>
+        <div class="idle-aero__wave idle-aero__wave--c"></div>
+        <div class="idle-aero__ribbon idle-aero__ribbon--1"></div>
+        <div class="idle-aero__ribbon idle-aero__ribbon--2"></div>
+      </div>
+      <div class="idle-stage">
+        <div class="idle-clock-wrap">
+          <p id="idle-clock" class="idle-clock">--:--</p>
+        </div>
+        <div class="idle-marquee" aria-live="polite">
+          <div class="idle-marquee__track" id="idle-marquee-track">
+            <span class="idle-marquee__text" id="idle-marquee-text">—</span>
+            <span class="idle-marquee__text" id="idle-marquee-text-2" aria-hidden="true">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OFF: black sleep (NumEnter only) — not in left nav -->
+    <section id="screen-off" class="overlay-screen screen--off" data-screen="off" hidden>
+      <button type="button" id="btn-power-wake" class="off-wake" title="Power on" aria-label="Power on">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2v10" />
+          <path d="M6.3 6.3a8 8 0 1 0 11.4 0" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- Hotkey capture dialog (Settings) -->
+    <div id="hotkey-capture-modal" class="hotkey-modal" hidden>
+      <div class="hotkey-modal__backdrop" data-hotkey-dismiss></div>
+      <div class="hotkey-modal__panel" role="dialog" aria-modal="true" aria-labelledby="hotkey-capture-title">
+        <h3 id="hotkey-capture-title" class="hotkey-modal__title" data-i18n="hotkey.captureTitle">Assign key</h3>
+        <p id="hotkey-capture-desc" class="hotkey-modal__desc" data-i18n="hotkey.captureDesc">Press the desired key…</p>
+        <div id="hotkey-capture-value" class="hotkey-modal__value">—</div>
+        <p class="hotkey-modal__hint" data-i18n="hotkey.hint">Esc — cancel · Enter — apply</p>
+        <div class="hotkey-modal__actions">
+          <button type="button" id="hotkey-capture-ok" class="btn btn--soft btn--primary-text" data-i18n="hotkey.apply" disabled>Apply</button>
+          <button type="button" id="hotkey-capture-cancel" class="btn btn--soft" data-i18n="hotkey.cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <audio id="audio-el" preload="metadata"></audio>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

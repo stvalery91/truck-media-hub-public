@@ -1,0 +1,20 @@
+{
+  "name": "truck-media-hub",
+  "private": true,
+  "version": "1.0.1",
+  "description": "Truck Media Hub — cab multimedia UI for ETS2/ATS",
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "pack:portable": "powershell -ExecutionPolicy Bypass -File scripts/pack-portable.ps1",
+    "pack:portable:quick": "powershell -ExecutionPolicy Bypass -File scripts/pack-portable.ps1 -SkipBuild",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  }
+}

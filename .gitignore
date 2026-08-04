@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+.npm/
+.pnpm-store/
+
+# Build / dist
+dist/
+build/
+src-tauri/target/
+*.exe
+*.msi
+*.nsis.zip
+*.AppImage
+*.dmg
+
+# Tauri / Rust
+**/*.rs.bk
+Cargo.lock.bak
+
+# Local media & generated caches (user data)
+music/*
+!music/.gitkeep
+cache/*
+!cache/covers/
+cache/covers/*
+!cache/covers/.gitkeep
+media_db.json
+*.log
+
+# Config with possible local paths (keep example only)
+# config.json is generated at runtime — commit config.example.json instead
+config.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# game drops
+refer/*.sii
+*.sii
+

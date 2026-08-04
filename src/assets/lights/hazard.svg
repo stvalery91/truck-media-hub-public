@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Hazard / emergency flasher (triangle) — redraw this file; monochrome for CSS mask tint -->
+  <path fill="#000" d="M12 3.2 21.5 19.8H2.5L12 3.2zm0 3.6L5.8 18h12.4L12 6.8z"/>
+  <rect x="11.1" y="9.5" width="1.8" height="5.2" rx="0.4" fill="#000"/>
+  <rect x="11.1" y="15.5" width="1.8" height="1.8" rx="0.4" fill="#000"/>
+</svg>

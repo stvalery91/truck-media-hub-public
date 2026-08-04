@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- Parking brake (P) — redraw this file; monochrome for CSS mask tint -->
+  <circle cx="12" cy="12" r="9" stroke="#000" stroke-width="1.8" fill="none"/>
+  <path fill="#000" d="M9 7.5h3.4c1.9 0 3.1 1.1 3.1 2.7 0 1.6-1.2 2.7-3.1 2.7H11.2V16.5H9V7.5zm2.2 1.7v2.2h1.1c.75 0 1.2-.4 1.2-1.1s-.45-1.1-1.2-1.1h-1.1z"/>
+</svg>

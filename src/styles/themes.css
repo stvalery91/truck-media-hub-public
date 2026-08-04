@@ -1,0 +1,100 @@
+/* Truck Media Hub — day / night (strong contrast) */
+
+/* Day — deep blue, darker (cabin HMI, not bright) */
+:root,
+[data-theme="day"],
+[data-theme="dark"] {
+  --bg-primary: #0a162c;
+  --bg-gradient: linear-gradient(
+    165deg,
+    #0b1830 0%,
+    #10264a 36%,
+    #0e2140 70%,
+    #091428 100%
+  );
+  --bg-secondary: #122845;
+  --surface: #163356;
+  --surface-elevated: #1c3d66;
+  --surface-hover: #244a78;
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--surface-hover);
+
+  --accent: #4aa3ef;
+  --accent-soft: #2d6fad;
+  --accent-muted: rgba(74, 163, 239, 0.2);
+
+  --text-primary: #f4f8ff;
+  --text-secondary: #c5d8f2;
+  --text-muted: #9bb4d4;
+  --text-disabled: #6a829e;
+
+  --success: #3dd68c;
+  --warning: #ffc14d;
+  --danger: #ff6b6b;
+  --border: rgba(160, 190, 230, 0.16);
+
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --nav-width: 248px;
+  --top-bar-h: 108px;
+  --bottom-bar-h: 124px;
+  --radius: 22px;
+  --radius-sm: 16px;
+
+  --status-bar-bg: rgba(8, 16, 32, 0.88);
+  --gauge-track: rgba(160, 190, 230, 0.16);
+  --gauge-fill: var(--accent);
+  --focus-ring: rgba(74, 163, 239, 0.45);
+
+  /* Type scale (~2× cabin HMI) */
+  --fs-base: 36px;
+  --fs-nav-label: 24px;
+  --fs-nav-icon: 80px;
+  --fs-heading: 52px;
+  --fs-sub: 28px;
+  --fs-widget-label: 36px;
+  --fs-widget-value: 72px;
+  --fs-widget-meta: 42px;
+  --fs-card-label: 28px;
+  --fs-card-value: 48px;
+  --fs-card-hint: 30px;
+  --fs-top-title: 34px;
+  --fs-top-time: 50px;
+  --fs-bottom: 32px;
+  --fs-btn: 26px;
+  --fs-btn-control: 42px;
+  --fs-mm-title: 44px;
+  --fs-mm-artist: 30px;
+  --fs-mm-section: 20px;
+}
+
+/* Night — almost black, minimal blue tint */
+[data-theme="night"] {
+  --bg-primary: #050608;
+  --bg-gradient: linear-gradient(165deg, #050608 0%, #0a0c10 50%, #07080b 100%);
+  --bg-secondary: #0c0e12;
+  --surface: #12151a;
+  --surface-elevated: #1a1e26;
+  --surface-hover: #222832;
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--surface-hover);
+
+  --accent: #4aa3e8;
+  --accent-soft: #2d6a9c;
+  --accent-muted: rgba(74, 163, 232, 0.14);
+
+  --text-primary: #e6eaf0;
+  --text-secondary: #9aa3b0;
+  --text-muted: #6b7380;
+  --text-disabled: #4a505a;
+
+  --success: #2fba6b;
+  --warning: #d4a017;
+  --danger: #d64545;
+  --border: rgba(255, 255, 255, 0.08);
+
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --status-bar-bg: rgba(5, 6, 8, 0.92);
+  --gauge-track: rgba(255, 255, 255, 0.08);
+  --gauge-fill: var(--accent);
+  --focus-ring: rgba(74, 163, 232, 0.4);
+}

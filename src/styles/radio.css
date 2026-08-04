@@ -1,0 +1,150 @@
+/* Radio — same cabin shell as Media (mm-*), radio-specific bits */
+
+.screen--radio {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.mm--radio {
+  grid-template-rows: 1fr;
+  padding-top: 16px;
+}
+
+.radio-dial {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 40% 35%, rgba(74, 163, 239, 0.22), transparent 55%),
+    linear-gradient(145deg, var(--surface), var(--surface-elevated));
+}
+
+.radio-dial__icon {
+  font-size: clamp(3rem, 8vh, 5rem);
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.radio-dial.is-playing {
+  border-color: rgba(74, 163, 239, 0.65);
+  animation: mm-cover-glow 2.8s ease-in-out infinite;
+}
+
+.radio-dial.is-error,
+.radio-dial.is-offline {
+  border-color: rgba(255, 107, 107, 0.45);
+  animation: none;
+  box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2), var(--shadow);
+}
+
+.radio-status {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.radio-status.is-live {
+  color: var(--success);
+}
+
+.radio-status.is-error,
+.radio-status.is-offline {
+  color: var(--danger);
+}
+
+.radio-status.is-connecting {
+  color: var(--warning);
+}
+
+.radio-controls {
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mm--radio .mm__track.is-active {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.radio-station-sub {
+  color: var(--text-muted);
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Long station lists: room for 999 */
+.mm--radio .mm__track {
+  grid-template-columns: minmax(3.5ch, 56px) minmax(0, 1fr) minmax(3ch, auto);
+}
+
+.mm--radio .mm__track-idx {
+  min-width: 3.5ch;
+  font-size: 1.05rem;
+}
+
+/* Larger centered player; volume rail + station list layout intact */
+.mm--radio .mm__center {
+  justify-content: center;
+  gap: 14px;
+  padding-top: 10px;
+  padding-bottom: 18px;
+}
+
+.mm--radio .mm__cover-wrap {
+  flex: 0 1 auto;
+  margin-top: 0;
+}
+
+.mm--radio .mm__cover,
+.mm--radio .radio-dial {
+  width: min(72%, 460px, 48vh);
+  max-height: 48vh;
+  border-radius: 28px;
+}
+
+.mm--radio.is-list-collapsed .mm__cover,
+.mm--radio.is-list-collapsed .radio-dial {
+  width: min(78%, 520px, 54vh);
+  max-height: 54vh;
+}
+
+.mm--radio .radio-dial__icon {
+  font-size: clamp(3.5rem, 10vh, 6rem);
+}
+
+.mm--radio .mm__title {
+  font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+}
+
+.mm--radio .radio-status {
+  font-size: 1.35rem;
+  margin-top: 6px;
+}
+
+.mm--radio .radio-controls {
+  margin-top: 10px;
+  gap: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.mm--radio .radio-controls .btn--control {
+  min-width: 88px;
+  min-height: 88px;
+  font-size: 1.75rem;
+}
+
+.mm--radio .radio-controls .btn--primary {
+  min-width: 108px;
+  min-height: 108px;
+}
+
+.mm--radio .mm__stage {
+  align-items: stretch;
+}

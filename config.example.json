@@ -1,0 +1,23 @@
+{
+  "musicPath": "music",
+  "theme": "dark",
+  "volume": 0.7,
+  "shuffle": false,
+  "repeatMode": "off",
+  "lastPlaylistId": null,
+  "lastTrackId": null,
+  "lastPosition": 0,
+  "funbitUrl": "http://127.0.0.1:25555/api/ets2/telemetry",
+  "telemetryPollMs": 200,
+  "telemetrySource": "auto",
+  "frameless": false,
+  "windowWidth": 1920,
+  "windowHeight": 1080,
+  "windowX": null,
+  "windowY": null,
+  "globalCycleHotkey": "Numpad0",
+  "globalOffHotkey": "NumpadEnter",
+  "globalPlaylistHotkey": "NumpadDecimal",
+  "radioStreamsPath": "live_streams.sii",
+  "locale": "en"
+}
